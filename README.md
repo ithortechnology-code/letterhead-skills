@@ -3,7 +3,9 @@
 Make a proper company letterhead and generate numbered letters, declarations and undertakings by chatting with
 [Claude Code](https://claude.com/claude-code). You give it your logo, company details and (optionally) signature and seal once;
 after that you just describe the letter you want. You get a print-ready page with a **Print / Save as PDF** button, plus a PDF
-copy, automatic reference numbers, and a separate folder for approved final copies.
+copy, automatic reference numbers, and a separate folder for approved final copies. It also makes **invoices** (GST tax
+invoices in the familiar accounting-software layout, or plain invoices for people not registered under GST) from the company or
+from other issuers such as partners or consultants, with their own bank details and numbering.
 
 Runs entirely on your machine: no server, no cloud account, nothing to host. Built with Indian business letters in mind
 (LLPIN / CIN / GSTIN, financial-year numbering, A4/A5), but works for any company. A portable version for Claude.ai and ChatGPT
@@ -52,6 +54,13 @@ Five looks, each in A4 and A5. Your logo, colours and details drop into whicheve
 
 Browse the interactive gallery with both sizes: open [docs/templates/index.html](docs/templates/index.html) after cloning (or enable GitHub Pages on the `/docs` folder to get a web link). Once set up, `npm run preview -- --open` shows the same gallery with **your** company details.
 
+## Invoices
+Say "make an invoice to <buyer> for <service>, ₹<amount>". The `new-invoice` skill numbers it per issuer and financial year
+(any pattern, e.g. `INV/{FY}/{NNN}` or `B2b/{MON}/{N}`), works out CGST + SGST (same state) or IGST (other state), adds the
+HSN/SAC summary, amount in words (lakh/crore) and bank details, and builds the same HTML + PDF. Issuers and their bank details
+live only in your private `company/config.json` (see the skill for the fields). An issuer without a GSTIN gets a plain
+"Invoice" with no GST. Approved invoices go to `company/approved/invoices/`.
+
 ## Multi-page and signing
 Normal letters carry no signature image. For undertakings and letters with annexures the agent asks how to sign and
 supports: signature + seal on the last page, a small signature (and/or seal) on **every** page, signature + seal on the
@@ -96,7 +105,9 @@ npm run templates                            list looks and sizes
 npm run preview -- --open                    see every template in your browser
 npm run new -- acme-quote --template modern --size A4
 npm run letter -- company/letters/<file>.md --open
-npm run approve -- <letter-name>             copy a reviewed letter into company/approved/
+npm run new-invoice -- acme-dec --issuer company      new invoice (auto number)
+npm run invoice -- company/invoices/<file>.yml --open  build an invoice
+npm run approve -- <letter-or-invoice-name>  copy a reviewed letter/invoice into company/approved/
 npm run all | blank | index
 ```
 Custom looks: copy a folder from `templates/` to `company/templates/<name>/` and edit the CSS.
@@ -108,6 +119,8 @@ Custom looks: copy a folder from `templates/` to `company/templates/<name>/` and
   `company/` folder on your computer.
 - **The assistant sees what you chat about.** The text of the letters you ask it to write, and files it reads in your folder,
   are processed by the AI service you use (Claude or ChatGPT) under that service's own terms and privacy settings.
+- **Bank details and PAN are sensitive too.** Invoice issuers live only in your private `company/config.json`; the engine,
+  examples and this repo carry fictional data only.
 - **Your signature image is sensitive.** It lives in your private `company/` folder (or, for the portable skill, inside your
   personal skill zip). Anyone who gets it can place it on a letter. Keep the folder private and limit who has it.
 

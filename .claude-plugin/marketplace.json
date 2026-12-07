@@ -1,6 +1,6 @@
 {
   "name": "letterhead-skills",
-  "description": "Letterhead and letter-generator skills: set up a company letterhead, then make numbered letters, declarations and undertakings by chatting.",
+  "description": "Letterhead, letter and invoice skills: set up a company letterhead, then make numbered letters, declarations, undertakings and GST invoices by chatting.",
   "owner": {
     "name": "Ithor Technology LLP",
     "url": "https://github.com/ithortechnology-code"
@@ -9,12 +9,20 @@
     {
       "name": "letterhead",
       "source": "./",
-      "description": "Set up a company letterhead (logo, details, signature, seal) and generate auto-numbered letters on it as HTML/PDF. Built for Indian business letters; works for any company.",
+      "description": "Set up a company letterhead (logo, details, signature, seal) and generate auto-numbered letters and GST invoices as HTML/PDF. Built for Indian businesses; works for any company.",
       "category": "productivity",
-      "tags": ["letterhead", "letters", "india", "documents"],
+      "tags": [
+        "letterhead",
+        "letters",
+        "india",
+        "documents",
+        "invoice",
+        "gst"
+      ],
       "skills": [
         "./.claude/skills/setup-letterhead",
-        "./.claude/skills/new-letter"
+        "./.claude/skills/new-letter",
+        "./.claude/skills/new-invoice"
       ]
     }
   ]

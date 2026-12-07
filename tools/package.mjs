@@ -26,6 +26,7 @@ cp('templates', 'templates'); cp('fonts', 'fonts');
 cp('starter/config.example.json', 'starter/config.example.json'); cp('starter/START-HERE.md', 'starter/START-HERE.md');
 cp('.claude/skills/setup-letterhead/india-notes.md', 'reference/india-notes.md');
 cp('.claude/skills/setup-letterhead/signature-svg.md', 'reference/signature-svg.md');
+cp('.claude/skills/new-invoice/SKILL.md', 'reference/invoices.md');
 
 const zip = path.join(DIST, 'letterhead-skill.zip');
 const entries = collect(SKILL, 'letterhead');

@@ -14,6 +14,7 @@ Markdown letters and builds self-contained HTML (with a Print / Save as PDF butt
 
 - No `company/config.json` yet, or the user wants to change company details/branding: **`setup-letterhead`**.
 - The user wants a letter, or to edit/rebuild one: **`new-letter`**.
+- The user wants a bill/invoice, or to add an issuer (partner, consultant) with bank details: **`new-invoice`**.
 - `npm run doctor` checks the setup at any time.
 
 ## Always-on rules
@@ -21,7 +22,8 @@ Markdown letters and builds self-contained HTML (with a Print / Save as PDF butt
 - **Signature and seal are the Authorised Signatory's identity.** Apply `sign: true` / `seal: true` / `page_marks` only when
   the user explicitly asks or confirms. Default: off (no signature image, blank space for a hand signature).
   Multi-page signing options are in the `new-letter` skill.
-- **Never invent facts** (dates, amounts, legal clauses, registration numbers, names). Use `[placeholder]` and say so.
+- **Never invent facts** (dates, amounts, legal clauses, registration numbers, names, GSTIN/PAN, bank details). Use `[placeholder]` and say so.
+- Bank details, PAN and issuer data stay in `company/config.json`. Never put them in the engine, `examples/`, `starter/` or `docs/`.
 - **Never commit company data to the engine repo.** `company/` stays out of it. Commit letters inside `company/` only, and only when asked.
   Never create or push to a remote without being asked.
 - Don't edit `src/` or `templates/` to suit one company. Use `company/config.json`, or a copy under `company/templates/`.
@@ -39,6 +41,8 @@ npm run preview -- --open                           gallery of every template wi
 npm run new -- <slug> --template X --size A5        new letter (auto ref number)
 npm run letter -- company/letters/<f>.md [--open] [--no-pdf]
 npm run approve -- <letter-name>      copy a reviewed letter into approved/ (refuses placeholders and re-approvals)
+npm run new-invoice -- <slug> --issuer <key>        new invoice (auto number per issuer + FY)
+npm run invoice -- company/invoices/<f>.yml [--open] build an invoice (approve works for invoices too)
 npm run all | blank | index | trim-svg
 npm run package    rebuild dist/letterhead.mjs (plugin engine) and dist/letterhead-skill.zip (portable skill). Run and commit after any change to src/, templates/ or fonts/.
 npm run docs        regenerate docs/templates (demo gallery + PNGs, fictional Acme company). Run after changing a template.

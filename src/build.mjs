@@ -7,6 +7,8 @@
 //   node src/build.mjs --all | --blank | --index
 //   node src/build.mjs --preview [--open]               sample letter in every template + size, with a gallery page
 //   node src/build.mjs --trim-svg <in.svg> [out.svg]   crop an SVG's canvas tightly to its artwork
+//   node src/build.mjs --new-invoice <slug> [--issuer KEY] [--date D]   new invoice (auto number)
+//   node src/build.mjs --invoice company/invoices/<file>.yml [--open]  build an invoice
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,6 +19,7 @@ import { marked } from 'marked';
 import YAML from 'yaml';
 import { sealSvg } from './seal.mjs';
 import { writeZip, collect } from './zip.mjs';
+import { makeInvoices } from './invoice.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(SELF), '..');
@@ -519,12 +522,12 @@ function pack(outArg) {
   const sk = entries.find((e) => e.name === `${root}/SKILL.md`);
   sk.data = Buffer.from(sk.data.toString('utf8')
     .replace(/^name:.*$/m, `name: ${root}`)
-    .replace(/^description:.*$/m, `description: Make letters, declarations and undertakings on the ${config.company.name} letterhead (auto-numbered, with optional signature and seal) and keep that letterhead up to date. Use whenever the user wants a letter, declaration, undertaking or authority letter for ${config.company.name}.`));
+    .replace(/^description:.*$/m, `description: Make letters, declarations, undertakings and invoices for ${config.company.name} (auto-numbered, with optional signature and seal) and keep that letterhead up to date. Use whenever the user wants a letter, declaration, undertaking, authority letter, bill or invoice for ${config.company.name}.`));
   entries.push(...collect(COMPANY, `${root}/company`, (r) => r === 'generated' || r.startsWith('generated/') || r.startsWith('.git') || r === '.DS_Store'));
   const out = path.resolve(outArg || `${root}.zip`);
   writeZip(entries, out);
   console.log(`✓ ${rel(out)}  (${(fs.statSync(out).size / 1024).toFixed(0)} KB, ${entries.length} files)`);
-  console.log('  Upload this zip as your skill (replacing the previous one). It contains your signature image, so keep it private.');
+  console.log('  Upload this zip as your skill (replacing the previous one). It contains your signature image and any bank details, so keep it private.');
 }
 
 // A personal skill ships a saved company/ folder. Skill folders are read-only, so copy it next to the work on first use.
@@ -675,6 +678,7 @@ function doctor() {
     w && w < 500 ? warn(`signatory "${key}": signature image is only ${w}px wide and will print blurry. Use at least 800px or an SVG.`) : ok(`signature (${key}): ${p.signature}`);
   }
 
+  invoices.doctor(ok, warn, bad);
   try { ok(`default look: ${resolveLook().id} / ${resolveLook().sizeKey}`); } catch (e) { bad(e.message); }
   ok(`templates: ${listTemplates().map((t) => t.id + (t.custom ? '*' : '')).join(', ')}`);
   findChrome() ? ok('Chrome/Edge found: PDF copies will be created') : warn('no Chrome/Edge found: HTML only (use the Print button for PDFs)');
@@ -685,6 +689,9 @@ function doctor() {
   if (errors) process.exitCode = 1;
 }
 
+// ---------- invoices (src/invoice.mjs) ----------
+const invoices = makeInvoices({ getConfig: () => config, COMPANY, OUT, APPROVED, esc, nl2br, assetUri, blendCls, fontFaces, sealSvg, findChrome, toPdf, openFile, rel, CSS_DIR, financialYear });
+
 // ---------- CLI ----------
 const { values: v, positionals: files } = parseArgs({
   allowPositionals: true,
@@ -692,6 +699,7 @@ const { values: v, positionals: files } = parseArgs({
     new: { type: 'boolean' }, blank: { type: 'boolean' }, all: { type: 'boolean' }, templates: { type: 'boolean' },
     doctor: { type: 'boolean' }, approve: { type: 'boolean' }, pack: { type: 'boolean' }, force: { type: 'boolean' }, index: { type: 'boolean' }, 'trim-svg': { type: 'boolean' }, preview: { type: 'boolean' }, png: { type: 'boolean' }, out: { type: 'string' }, open: { type: 'boolean' }, 'no-pdf': { type: 'boolean' },
     template: { type: 'string' }, size: { type: 'string' },
+    invoice: { type: 'boolean' }, 'new-invoice': { type: 'boolean' }, issuer: { type: 'string' }, date: { type: 'string' },
   },
 });
 const opts = { open: v.open, pdf: !v['no-pdf'], template: v.template, size: v.size };
@@ -711,8 +719,15 @@ try {
     if (v.pack) {
       pack(files[0]);
     } else if (v.approve) {
-      if (!files[0]) throw new Error('Usage: npm run approve -- <letter-name>   e.g. 2026-11-23-my-letter');
-      approve(files[0], v.force);
+      if (!files[0]) throw new Error('Usage: npm run approve -- <letter-or-invoice-name>   e.g. 2026-11-23-my-letter');
+      const base = path.basename(String(files[0])).replace(/\.(md|ya?ml|html|pdf)$/i, '');
+      invoices.has(base) ? invoices.approve(base, v.force) : approve(files[0], v.force);
+    } else if (v['new-invoice']) {
+      if (!files[0]) throw new Error('Usage: npm run new-invoice -- <slug> [--issuer <key>] [--date YYYY-MM-DD]');
+      invoices.scaffold(files[0], v.issuer, v.date);
+    } else if (v.invoice) {
+      if (!files.length) throw new Error('Usage: npm run invoice -- company/invoices/<file>.yml [--open] [--no-pdf]');
+      files.forEach((f) => invoices.build(path.resolve(f), opts));
     } else if (v.preview) {
       preview(v.open, v.out, v.png);
     } else if (v.new) {
@@ -727,7 +742,7 @@ try {
     } else if (files.length) {
       files.forEach((f) => build(path.resolve(f), opts));
     } else {
-      console.log('Usage: npm run letter -- company/letters/<file>.md [--open] [--no-pdf] [--template X] [--size A5]\n       npm run new -- <slug> [--template X] [--size A5]\n       npm run doctor | templates | preview | blank | all | index | approve | trim-svg');
+      console.log('Usage: npm run letter -- company/letters/<file>.md [--open] [--no-pdf] [--template X] [--size A5]\n       npm run new -- <slug> [--template X] [--size A5]\n       npm run new-invoice -- <slug> [--issuer KEY]   npm run invoice -- company/invoices/<file>.yml [--open]\n       npm run doctor | templates | preview | blank | all | index | approve | trim-svg');
     }
   }
 } catch (e) {

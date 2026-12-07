@@ -109,17 +109,17 @@ var require_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP;
     visit.REMOVE = REMOVE;
-    function visit_(key, node, visitor, path2) {
-      const ctrl = callVisitor(key, node, visitor, path2);
+    function visit_(key, node, visitor, path3) {
+      const ctrl = callVisitor(key, node, visitor, path3);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path2, ctrl);
-        return visit_(key, ctrl, visitor, path2);
+        replaceNode(key, path3, ctrl);
+        return visit_(key, ctrl, visitor, path3);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
-          path2 = Object.freeze(path2.concat(node));
+          path3 = Object.freeze(path3.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = visit_(i, node.items[i], visitor, path2);
+            const ci = visit_(i, node.items[i], visitor, path3);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -130,13 +130,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path2 = Object.freeze(path2.concat(node));
-          const ck = visit_("key", node.key, visitor, path2);
+          path3 = Object.freeze(path3.concat(node));
+          const ck = visit_("key", node.key, visitor, path3);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = visit_("value", node.value, visitor, path2);
+          const cv = visit_("value", node.value, visitor, path3);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -157,17 +157,17 @@ var require_visit = __commonJS({
     visitAsync.BREAK = BREAK;
     visitAsync.SKIP = SKIP;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node, visitor, path2) {
-      const ctrl = await callVisitor(key, node, visitor, path2);
+    async function visitAsync_(key, node, visitor, path3) {
+      const ctrl = await callVisitor(key, node, visitor, path3);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path2, ctrl);
-        return visitAsync_(key, ctrl, visitor, path2);
+        replaceNode(key, path3, ctrl);
+        return visitAsync_(key, ctrl, visitor, path3);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
-          path2 = Object.freeze(path2.concat(node));
+          path3 = Object.freeze(path3.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = await visitAsync_(i, node.items[i], visitor, path2);
+            const ci = await visitAsync_(i, node.items[i], visitor, path3);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -178,13 +178,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path2 = Object.freeze(path2.concat(node));
-          const ck = await visitAsync_("key", node.key, visitor, path2);
+          path3 = Object.freeze(path3.concat(node));
+          const ck = await visitAsync_("key", node.key, visitor, path3);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = await visitAsync_("value", node.value, visitor, path2);
+          const cv = await visitAsync_("value", node.value, visitor, path3);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -211,23 +211,23 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node, visitor, path2) {
+    function callVisitor(key, node, visitor, path3) {
       if (typeof visitor === "function")
-        return visitor(key, node, path2);
+        return visitor(key, node, path3);
       if (identity.isMap(node))
-        return visitor.Map?.(key, node, path2);
+        return visitor.Map?.(key, node, path3);
       if (identity.isSeq(node))
-        return visitor.Seq?.(key, node, path2);
+        return visitor.Seq?.(key, node, path3);
       if (identity.isPair(node))
-        return visitor.Pair?.(key, node, path2);
+        return visitor.Pair?.(key, node, path3);
       if (identity.isScalar(node))
-        return visitor.Scalar?.(key, node, path2);
+        return visitor.Scalar?.(key, node, path3);
       if (identity.isAlias(node))
-        return visitor.Alias?.(key, node, path2);
+        return visitor.Alias?.(key, node, path3);
       return void 0;
     }
-    function replaceNode(key, path2, node) {
-      const parent = path2[path2.length - 1];
+    function replaceNode(key, path3, node) {
+      const parent = path3[path3.length - 1];
       if (identity.isCollection(parent)) {
         parent.items[key] = node;
       } else if (identity.isPair(parent)) {
@@ -839,10 +839,10 @@ var require_Collection = __commonJS({
     var createNode = require_createNode();
     var identity = require_identity();
     var Node = require_Node();
-    function collectionFromPath(schema, path2, value) {
+    function collectionFromPath(schema, path3, value) {
       let v2 = value;
-      for (let i = path2.length - 1; i >= 0; --i) {
-        const k = path2[i];
+      for (let i = path3.length - 1; i >= 0; --i) {
+        const k = path3[i];
         if (typeof k === "number" && Number.isInteger(k) && k >= 0) {
           const a = [];
           a[k] = v2;
@@ -861,7 +861,7 @@ var require_Collection = __commonJS({
         sourceObjects: /* @__PURE__ */ new Map()
       });
     }
-    var isEmptyPath = (path2) => path2 == null || typeof path2 === "object" && !!path2[Symbol.iterator]().next().done;
+    var isEmptyPath = (path3) => path3 == null || typeof path3 === "object" && !!path3[Symbol.iterator]().next().done;
     var Collection = class extends Node.NodeBase {
       constructor(type, schema) {
         super(type);
@@ -891,11 +891,11 @@ var require_Collection = __commonJS({
        * be a Pair instance or a `{ key, value }` object, which may not have a key
        * that already exists in the map.
        */
-      addIn(path2, value) {
-        if (isEmptyPath(path2))
+      addIn(path3, value) {
+        if (isEmptyPath(path3))
           this.add(value);
         else {
-          const [key, ...rest] = path2;
+          const [key, ...rest] = path3;
           const node = this.get(key, true);
           if (identity.isCollection(node))
             node.addIn(rest, value);
@@ -909,8 +909,8 @@ var require_Collection = __commonJS({
        * Removes a value from the collection.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path2) {
-        const [key, ...rest] = path2;
+      deleteIn(path3) {
+        const [key, ...rest] = path3;
         if (rest.length === 0)
           return this.delete(key);
         const node = this.get(key, true);
@@ -924,8 +924,8 @@ var require_Collection = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path2, keepScalar) {
-        const [key, ...rest] = path2;
+      getIn(path3, keepScalar) {
+        const [key, ...rest] = path3;
         const node = this.get(key, true);
         if (rest.length === 0)
           return !keepScalar && identity.isScalar(node) ? node.value : node;
@@ -943,8 +943,8 @@ var require_Collection = __commonJS({
       /**
        * Checks if the collection includes a value with the key `key`.
        */
-      hasIn(path2) {
-        const [key, ...rest] = path2;
+      hasIn(path3) {
+        const [key, ...rest] = path3;
         if (rest.length === 0)
           return this.has(key);
         const node = this.get(key, true);
@@ -954,8 +954,8 @@ var require_Collection = __commonJS({
        * Sets a value in this collection. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path2, value) {
-        const [key, ...rest] = path2;
+      setIn(path3, value) {
+        const [key, ...rest] = path3;
         if (rest.length === 0) {
           this.set(key, value);
         } else {
@@ -3470,9 +3470,9 @@ var require_Document = __commonJS({
           this.contents.add(value);
       }
       /** Adds a value to the document. */
-      addIn(path2, value) {
+      addIn(path3, value) {
         if (assertCollection(this.contents))
-          this.contents.addIn(path2, value);
+          this.contents.addIn(path3, value);
       }
       /**
        * Create a new `Alias` node, ensuring that the target `node` has the required anchor.
@@ -3547,14 +3547,14 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path2) {
-        if (Collection.isEmptyPath(path2)) {
+      deleteIn(path3) {
+        if (Collection.isEmptyPath(path3)) {
           if (this.contents == null)
             return false;
           this.contents = null;
           return true;
         }
-        return assertCollection(this.contents) ? this.contents.deleteIn(path2) : false;
+        return assertCollection(this.contents) ? this.contents.deleteIn(path3) : false;
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -3569,10 +3569,10 @@ var require_Document = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path2, keepScalar) {
-        if (Collection.isEmptyPath(path2))
+      getIn(path3, keepScalar) {
+        if (Collection.isEmptyPath(path3))
           return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity.isCollection(this.contents) ? this.contents.getIn(path2, keepScalar) : void 0;
+        return identity.isCollection(this.contents) ? this.contents.getIn(path3, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
@@ -3583,10 +3583,10 @@ var require_Document = __commonJS({
       /**
        * Checks if the document includes a value at `path`.
        */
-      hasIn(path2) {
-        if (Collection.isEmptyPath(path2))
+      hasIn(path3) {
+        if (Collection.isEmptyPath(path3))
           return this.contents !== void 0;
-        return identity.isCollection(this.contents) ? this.contents.hasIn(path2) : false;
+        return identity.isCollection(this.contents) ? this.contents.hasIn(path3) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3603,13 +3603,13 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path2, value) {
-        if (Collection.isEmptyPath(path2)) {
+      setIn(path3, value) {
+        if (Collection.isEmptyPath(path3)) {
           this.contents = value;
         } else if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, Array.from(path2), value);
+          this.contents = Collection.collectionFromPath(this.schema, Array.from(path3), value);
         } else if (assertCollection(this.contents)) {
-          this.contents.setIn(path2, value);
+          this.contents.setIn(path3, value);
         }
       }
       /**
@@ -5570,9 +5570,9 @@ var require_cst_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP;
     visit.REMOVE = REMOVE;
-    visit.itemAtPath = (cst, path2) => {
+    visit.itemAtPath = (cst, path3) => {
       let item = cst;
-      for (const [field, index] of path2) {
+      for (const [field, index] of path3) {
         const tok = item?.[field];
         if (tok && "items" in tok) {
           item = tok.items[index];
@@ -5581,23 +5581,23 @@ var require_cst_visit = __commonJS({
       }
       return item;
     };
-    visit.parentCollection = (cst, path2) => {
-      const parent = visit.itemAtPath(cst, path2.slice(0, -1));
-      const field = path2[path2.length - 1][0];
+    visit.parentCollection = (cst, path3) => {
+      const parent = visit.itemAtPath(cst, path3.slice(0, -1));
+      const field = path3[path3.length - 1][0];
       const coll = parent?.[field];
       if (coll && "items" in coll)
         return coll;
       throw new Error("Parent collection not found");
     };
-    function _visit(path2, item, visitor) {
-      let ctrl = visitor(item, path2);
+    function _visit(path3, item, visitor) {
+      let ctrl = visitor(item, path3);
       if (typeof ctrl === "symbol")
         return ctrl;
       for (const field of ["key", "value"]) {
         const token = item[field];
         if (token && "items" in token) {
           for (let i = 0; i < token.items.length; ++i) {
-            const ci = _visit(Object.freeze(path2.concat([[field, i]])), token.items[i], visitor);
+            const ci = _visit(Object.freeze(path3.concat([[field, i]])), token.items[i], visitor);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -5608,10 +5608,10 @@ var require_cst_visit = __commonJS({
             }
           }
           if (typeof ctrl === "function" && field === "key")
-            ctrl = ctrl(item, path2);
+            ctrl = ctrl(item, path3);
         }
       }
-      return typeof ctrl === "function" ? ctrl(item, path2) : ctrl;
+      return typeof ctrl === "function" ? ctrl(item, path3) : ctrl;
     }
     exports.visit = visit;
   }
@@ -6913,14 +6913,14 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs3 = this.flowScalar(this.type);
+              const fs4 = this.flowScalar(this.type);
               if (atNextItem || it.value) {
-                map.items.push({ start, key: fs3, sep: [] });
+                map.items.push({ start, key: fs4, sep: [] });
                 this.onKeyLine = true;
               } else if (it.sep) {
-                this.stack.push(fs3);
+                this.stack.push(fs4);
               } else {
-                Object.assign(it, { key: fs3, sep: [] });
+                Object.assign(it, { key: fs4, sep: [] });
                 this.onKeyLine = true;
               }
               return;
@@ -7048,13 +7048,13 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs3 = this.flowScalar(this.type);
+              const fs4 = this.flowScalar(this.type);
               if (!it || it.value)
-                fc.items.push({ start: [], key: fs3, sep: [] });
+                fc.items.push({ start: [], key: fs4, sep: [] });
               else if (it.sep)
-                this.stack.push(fs3);
+                this.stack.push(fs4);
               else
-                Object.assign(it, { key: fs3, sep: [] });
+                Object.assign(it, { key: fs4, sep: [] });
               return;
             }
             case "flow-map-end":
@@ -7363,9 +7363,9 @@ var require_dist = __commonJS({
 });
 
 // src/build.mjs
-import fs2 from "node:fs";
+import fs3 from "node:fs";
 import os from "node:os";
-import path from "node:path";
+import path2 from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -9507,7 +9507,7 @@ var parser = _Parser.parse;
 var lexer = _Lexer.lex;
 
 // src/build.mjs
-var import_yaml = __toESM(require_dist(), 1);
+var import_yaml2 = __toESM(require_dist(), 1);
 
 // src/seal.mjs
 var esc = (s = "") => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -9624,20 +9624,506 @@ function collect(dir, prefix, skip = () => false, base = dir) {
   return out;
 }
 
+// src/invoice.mjs
+var import_yaml = __toESM(require_dist(), 1);
+import fs2 from "node:fs";
+import path from "node:path";
+var STATES = {
+  "01": "Jammu and Kashmir",
+  "02": "Himachal Pradesh",
+  "03": "Punjab",
+  "04": "Chandigarh",
+  "05": "Uttarakhand",
+  "06": "Haryana",
+  "07": "Delhi",
+  "08": "Rajasthan",
+  "09": "Uttar Pradesh",
+  "10": "Bihar",
+  "11": "Sikkim",
+  "12": "Arunachal Pradesh",
+  "13": "Nagaland",
+  "14": "Manipur",
+  "15": "Mizoram",
+  "16": "Tripura",
+  "17": "Meghalaya",
+  "18": "Assam",
+  "19": "West Bengal",
+  "20": "Jharkhand",
+  "21": "Odisha",
+  "22": "Chhattisgarh",
+  "23": "Madhya Pradesh",
+  "24": "Gujarat",
+  "26": "Dadra and Nagar Haveli and Daman and Diu",
+  "27": "Maharashtra",
+  "29": "Karnataka",
+  "30": "Goa",
+  "31": "Lakshadweep",
+  "32": "Kerala",
+  "33": "Tamil Nadu",
+  "34": "Puducherry",
+  "35": "Andaman and Nicobar Islands",
+  "36": "Telangana",
+  "37": "Andhra Pradesh",
+  "38": "Ladakh",
+  "97": "Other Territory",
+  "99": "Centre Jurisdiction"
+};
+var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+var GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+var round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+var money = (n) => Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+var ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+var TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+function under100(n) {
+  return n < 20 ? ONES[n] : `${TENS[Math.floor(n / 10)]}${n % 10 ? ` ${ONES[n % 10]}` : ""}`;
+}
+function under1000(n) {
+  return [n >= 100 ? `${ONES[Math.floor(n / 100)]} Hundred` : "", under100(n % 100)].filter(Boolean).join(" ");
+}
+function intWords(n) {
+  if (n === 0) return "Zero";
+  const parts = [];
+  const crore = Math.floor(n / 1e7);
+  n %= 1e7;
+  const lakh = Math.floor(n / 1e5);
+  n %= 1e5;
+  const thousand = Math.floor(n / 1e3);
+  n %= 1e3;
+  if (crore) parts.push(`${intWords(crore)} Crore`);
+  if (lakh) parts.push(`${under100(lakh)} Lakh`);
+  if (thousand) parts.push(`${under100(thousand)} Thousand`);
+  if (n) parts.push(under1000(n));
+  return parts.join(" ");
+}
+function amountInWords(amount, currency = "INR") {
+  const paise = Math.round(round2(amount) * 100) % 100;
+  const rupees = Math.floor(round2(amount));
+  return `${currency} ${intWords(rupees)}${paise ? ` and ${under100(paise)} Paise` : ""} Only`;
+}
+function makeInvoices(ctx) {
+  const { getConfig, COMPANY: COMPANY2, OUT: OUT2, APPROVED: APPROVED2, esc: esc3, nl2br: nl2br2, assetUri: assetUri2, blendCls: blendCls2, fontFaces: fontFaces2, sealSvg: sealSvg2, findChrome: findChrome2, toPdf: toPdf2, openFile: openFile2, rel: rel2, CSS_DIR: CSS_DIR2, financialYear: financialYear2 } = ctx;
+  const INVOICES = path.join(COMPANY2, "invoices");
+  const INV_OUT = path.join(OUT2, "invoices");
+  const INV_APPROVED = path.join(APPROVED2, "invoices");
+  const read = (file) => import_yaml.default.parse(fs2.readFileSync(file, "utf8")) || {};
+  const toDate = (d) => {
+    const x = d ? new Date(d) : /* @__PURE__ */ new Date();
+    return Number.isNaN(x.getTime()) ? /* @__PURE__ */ new Date() : x;
+  };
+  const tallyDate = (d) => {
+    const x = toDate(d);
+    return `${String(x.getDate()).padStart(2, "0")}-${MONTHS[x.getMonth()]}-${String(x.getFullYear()).slice(2)}`;
+  };
+  function issuers() {
+    const config2 = getConfig();
+    const c = config2.company || {};
+    const base = { name: c.name, address: c.address, gstin: c.registrations?.GSTIN, email: c.email, phone: c.phone, signatory: "default" };
+    const list2 = config2.issuers && Object.keys(config2.issuers).length ? config2.issuers : { company: {} };
+    return Object.fromEntries(Object.entries(list2).map(([k, v2]) => [k, k === "company" || v2.from === "company" ? { ...base, ...v2 } : { ...v2 }]));
+  }
+  function defaultIssuerKey() {
+    const all = issuers();
+    const d = getConfig().invoice?.defaultIssuer;
+    return d && all[d] ? d : Object.keys(all)[0];
+  }
+  function getIssuer(key) {
+    const all = issuers();
+    const k = key || defaultIssuerKey();
+    if (!all[k]) throw new Error(`Unknown issuer "${k}". Configured issuers: ${Object.keys(all).join(", ")} (company/config.json \u2192 "issuers")`);
+    const iss = { key: k, ...all[k] };
+    iss.gstin = iss.gstin ? String(iss.gstin).toUpperCase().trim() : "";
+    iss.stateCode = String(iss.stateCode || (iss.gstin ? iss.gstin.slice(0, 2) : "") || "");
+    iss.state = iss.state || STATES[iss.stateCode] || "";
+    return iss;
+  }
+  function pattern(iss) {
+    return iss.numbering || getConfig().invoice?.numbering || "INV/{FY}/{NNN}";
+  }
+  function fill(pat, d, nText) {
+    const x = toDate(d);
+    const fy = financialYear2(x);
+    return pat.replace(/\{FY\}/g, fy).replace(/\{FYS\}/g, fy.slice(2)).replace(/\{YYYY\}/g, String(x.getFullYear())).replace(/\{YY\}/g, String(x.getFullYear()).slice(2)).replace(/\{MON\}/g, MONTHS[x.getMonth()]).replace(/\{MM\}/g, String(x.getMonth() + 1).padStart(2, "0")).replace(/\{(N+)\}/g, (m, ns) => nText === void 0 ? m : String(nText).padStart(ns.length === 1 ? 0 : ns.length, "0"));
+  }
+  function counterOf(iss, d, number) {
+    const pat = fill(pattern(iss), d);
+    const m = pat.match(/\{N+\}/);
+    if (!m) return null;
+    const pre = pat.slice(0, m.index), post = pat.slice(m.index + m[0].length);
+    const s = String(number || "");
+    if (!s.startsWith(pre) || !s.endsWith(post)) return null;
+    const mid = s.slice(pre.length, s.length - post.length);
+    return /^\d+$/.test(mid) ? +mid : null;
+  }
+  function invoiceFiles() {
+    return fs2.existsSync(INVOICES) ? fs2.readdirSync(INVOICES).filter((f) => /\.ya?ml$/i.test(f)).map((f) => path.join(INVOICES, f)) : [];
+  }
+  function nextNumber(iss, d) {
+    const fy = financialYear2(toDate(d));
+    let max = 0;
+    for (const f of invoiceFiles()) {
+      const inv = read(f);
+      if ((inv.issuer || defaultIssuerKey()) !== iss.key || financialYear2(toDate(inv.date)) !== fy) continue;
+      const n = counterOf(iss, d, inv.number);
+      if (n) max = Math.max(max, n);
+    }
+    return fill(pattern(iss), d, max + 1);
+  }
+  function scaffold2(slug, issuerKey, dateArg) {
+    const iss = getIssuer(issuerKey);
+    const date = dateArg ? toDate(dateArg).toISOString().slice(0, 10) : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    const file = path.join(INVOICES, `${date}-${String(slug).replace(/[^a-z0-9-]+/gi, "-").toLowerCase()}.yml`);
+    if (fs2.existsSync(file)) throw new Error(`${rel2(file)} already exists`);
+    fs2.mkdirSync(INVOICES, { recursive: true });
+    const number = nextNumber(iss, date);
+    fs2.writeFileSync(file, `# Invoice source. Edit, then build: npm run invoice -- ${path.relative(path.dirname(COMPANY2), file)} --open
+issuer: ${iss.key}            # who the bill is from (company/config.json \u2192 issuers)
+number: ${JSON.stringify(number)}     # auto; keep unique within the financial year
+date: ${date}
+buyer:                    # Bill to
+  name: Buyer Name
+  address: |
+    Address line
+    City
+  gstin: ""               # blank for an unregistered buyer
+  pan: ""
+  state: ""               # filled from the GSTIN when blank
+consignee: same           # Ship to: "same" as buyer, or a block like buyer
+# place_of_supply: "23"   # state code or name; default = buyer's state. Same state as issuer = CGST + SGST, else IGST
+items:
+  - description: Professional Services
+    hsn: "9983"
+    amount: 0             # taxable value; or give qty + rate (+ unit)
+    # qty: 1
+    # rate: 0
+    # unit: Nos
+    # gst: 18             # % for this item; default from the issuer (gstRate) or 18
+# fields:                 # optional header boxes, shown as in the usual tax-invoice layout
+#   buyers_order_no: ""
+#   order_date: ""
+#   payment_terms: ""
+#   delivery_note: ""
+#   dispatch_doc_no: ""
+#   dispatched_through: ""
+#   destination: ""
+#   terms_of_delivery: ""
+# notes: ""               # extra line under the bank details, e.g. period of service
+round_off: true           # round the total to the nearest rupee (shows a Round Off line)
+sign: false               # true = place the signatory's signature image
+seal: false               # true = company round seal (company issuers only)
+`);
+    console.log(`\u2713 created ${rel2(file)}  (${number}, from ${iss.name})`);
+    return file;
+  }
+  function compute(inv, iss) {
+    const registered = !!iss.gstin && inv.gst !== false;
+    const buyer = inv.buyer || {};
+    const bg = String(buyer.gstin || "").toUpperCase().trim();
+    let pos = inv.place_of_supply != null ? String(inv.place_of_supply) : "";
+    if (pos && !/^\d+$/.test(pos)) pos = Object.keys(STATES).find((k) => STATES[k].toLowerCase() === pos.toLowerCase()) || "";
+    pos = pos ? pos.padStart(2, "0") : String(buyer.stateCode || (bg ? bg.slice(0, 2) : "") || "") || (Object.keys(STATES).find((k) => STATES[k].toLowerCase() === String(buyer.state || "").toLowerCase()) || "");
+    const assumed = !pos;
+    if (!pos) pos = iss.stateCode;
+    const inter = registered && pos && iss.stateCode && pos !== iss.stateCode;
+    const defRate = inv.gst_rate ?? iss.gstRate ?? 18;
+    const items = (inv.items || []).map((it, i) => {
+      const qty = it.qty != null ? Number(it.qty) : null;
+      const rate = it.rate != null ? Number(it.rate) : null;
+      const amount = round2(it.amount != null ? Number(it.amount) : (qty ?? 0) * (rate ?? 0));
+      return { sl: i + 1, ...it, qty, rate, amount, gst: registered ? Number(it.gst ?? defRate) : 0 };
+    });
+    const taxable = round2(items.reduce((s, it) => s + it.amount, 0));
+    const hsn = /* @__PURE__ */ new Map();
+    for (const it of items) {
+      const key = `${it.hsn || ""}|${it.gst}`;
+      const row = hsn.get(key) || { hsn: it.hsn || "", rate: it.gst, taxable: 0 };
+      row.taxable = round2(row.taxable + it.amount);
+      hsn.set(key, row);
+    }
+    const hsnRows = [...hsn.values()].map((r) => inter ? { ...r, igst: round2(r.taxable * r.rate / 100) } : { ...r, cgst: round2(r.taxable * r.rate / 200), sgst: round2(r.taxable * r.rate / 200) });
+    const sum = (k) => round2(hsnRows.reduce((s, r) => s + (r[k] || 0), 0));
+    const tax = inter ? { igst: sum("igst") } : { cgst: sum("cgst"), sgst: sum("sgst") };
+    const totalTax = round2((tax.igst || 0) + (tax.cgst || 0) + (tax.sgst || 0));
+    const gross = round2(taxable + totalTax);
+    const total = inv.round_off === false ? gross : Math.round(gross);
+    return { registered, inter, pos, assumed, items, taxable, hsnRows, tax, totalTax, roundOff: round2(total - gross), total };
+  }
+  const CSS = `
+@page { size: 210mm 297mm; margin: 10mm 12mm; }
+:root{--pw:210mm;--ph:297mm;--mt:10mm;--mb:10mm;--ml:12mm;--mr:12mm;}
+*{box-sizing:border-box}
+body{margin:0;font:9pt/1.25 Carlito, Calibri, Arial, sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media screen{.sheet{padding:var(--mt) var(--mr) var(--mb) var(--ml)!important}}
+.inv-title{text-align:center;font-weight:700;font-size:13pt;margin:0 0 1mm}
+.inv{width:calc(100% - 1mm);border-collapse:collapse;border:1px solid #000;table-layout:fixed}
+.inv td,.inv th{border:1px solid #000;padding:1mm 1.5mm;vertical-align:top;text-align:left;font-weight:400}
+.lbl{font-size:8pt}
+.party b.nm{font-size:10.5pt}
+.party .kv{display:grid;grid-template-columns:22mm 1fr;column-gap:1mm}
+.logo{height:12mm;max-width:28mm;object-fit:contain;float:right;margin-left:2mm}
+.meta td{height:7.5mm}
+.meta .v{font-weight:700}
+.items th{text-align:center;font-size:8.5pt}
+.items td{border-top:0;border-bottom:0}
+.items tr.last td{border-bottom:1px solid #000}
+.items .num{text-align:right;white-space:nowrap}
+.items .desc{font-weight:700;padding-left:6mm}
+.items .tax{text-align:right;font-weight:700;font-style:italic}
+.items tr.tot td{border-top:1px solid #000;font-weight:700}
+.items tr.tot .big{font-size:11.5pt}
+.items tr.fill td{height:var(--fill,40mm)}
+.words td{border-top:0}
+.hsn th{text-align:center;font-size:8pt;padding:.5mm 1mm}
+.hsn td{text-align:right;padding:.5mm 1mm;font-size:8.5pt}
+.hsn td:first-child{text-align:left}
+.hsn tr.tot td{font-weight:700}
+.bank .kv{display:grid;grid-template-columns:30mm 1fr}
+.bank b{font-weight:700}
+.signrow td{height:22mm;position:relative}
+.for{text-align:right;font-weight:700}
+.auth{position:absolute;right:1.5mm;bottom:1mm}
+.sigimg{position:absolute;right:6mm;bottom:5mm;max-height:15mm;max-width:45mm;object-fit:contain}
+.sealimg{position:absolute;right:58mm;bottom:1.5mm;width:18mm;height:18mm}
+.sealimg svg{width:100%;height:100%}
+.blend{mix-blend-mode:multiply}
+.foot{text-align:center;font-size:8.5pt;margin-top:1.5mm}
+.items tr, .hsn tr, .bank, .signrow{break-inside:avoid}
+`;
+  function partyHtml(label, p) {
+    if (!p) return "";
+    const gstin = String(p.gstin || "").toUpperCase();
+    const code = String(p.stateCode || (gstin ? gstin.slice(0, 2) : "") || "");
+    const state = p.state || STATES[code] || "";
+    const kv = [["GSTIN/UIN", gstin], ["PAN/IT No", p.pan], ["State Name", state ? `${state}${code ? `, Code : ${code}` : ""}` : ""], ["Contact", p.contact], ["E-Mail", p.email]].filter(([, v2]) => v2).map(([k, v2]) => `<span>${esc3(k)}</span><span>: ${esc3(v2)}</span>`).join("");
+    return `<div class="lbl">${esc3(label)}</div><b class="nm">${esc3(p.name || "")}</b><div>${nl2br2(p.address || "")}</div>${kv ? `<div class="kv">${kv}</div>` : ""}`;
+  }
+  function renderHtml2(inv, iss, pdfName) {
+    const config2 = getConfig();
+    const t = compute(inv, iss);
+    const f = inv.fields || {};
+    const hasQty = t.items.some((it) => it.qty != null);
+    const title = inv.title || iss.invoiceTitle || (t.registered ? "Tax Invoice" : "Invoice");
+    const logo = iss.logo ? assetUri2(iss.logo === true ? config2.logo : iss.logo) : null;
+    const isCompany = iss.key === "company" || iss.from === "company" || iss.type === "company";
+    const consignee = !inv.consignee || inv.consignee === "same" ? inv.buyer : inv.consignee;
+    const person = { ...config2.signatories?.[iss.signatory || "default"] || {} };
+    let sig = "";
+    if (inv.sign) {
+      const u = assetUri2(iss.signature || person.signature);
+      if (u) sig = `<img class="sigimg${blendCls2(u)}" src="${u}" alt="">`;
+      else console.warn("  ! sign: true but no signature image found for this issuer");
+    }
+    let seal = "";
+    if (inv.seal) {
+      if (iss.key === "company" || iss.from === "company") seal = `<div class="sealimg">${sealSvg2({ topText: config2.company.name, ...config2.seal })}</div>`;
+      else console.warn("  ! seal: true is only for the company issuer (the seal belongs to the company); skipped");
+    }
+    const issuerKv = [["GSTIN/UIN", iss.gstin], ["PAN/IT No", iss.pan], ["State Name", iss.state ? `${iss.state}${iss.stateCode ? `, Code : ${iss.stateCode}` : ""}` : ""], ["E-Mail", iss.email], ["Phone", iss.phone]].filter(([, v2]) => v2).map(([k, v2]) => `<div>${esc3(k)}: ${esc3(v2)}</div>`).join("");
+    const box = (label, value) => `<td><div class="lbl">${esc3(label)}</div><div class="v">${esc3(value || "")}</div></td>`;
+    const cols = hasQty ? 7 : 4;
+    const itemRows = t.items.map((it) => `<tr><td class="num" style="text-align:center">${it.sl}</td><td class="desc">${esc3(it.description || "")}${it.details ? `<div style="font-weight:400;font-style:italic">${nl2br2(it.details)}</div>` : ""}</td><td>${esc3(it.hsn || "")}</td>${hasQty ? `<td class="num">${it.qty != null ? `${esc3(it.qty)} ${esc3(it.unit || "")}` : ""}</td><td class="num">${it.rate != null ? money(it.rate) : ""}</td><td>${esc3(it.unit || "")}</td>` : ""}<td class="num"><b>${money(it.amount)}</b></td></tr>`).join("");
+    const taxLine = (label, amt) => `<tr><td></td><td class="tax">${esc3(label)}</td><td></td>${hasQty ? "<td></td><td></td><td></td>" : ""}<td class="num"><b>${money(amt)}</b></td></tr>`;
+    const taxRows = !t.registered ? "" : t.inter ? taxLine("IGST", t.tax.igst) : taxLine("CGST", t.tax.cgst) + taxLine("SGST", t.tax.sgst);
+    const roundRow = t.roundOff ? taxLine("Round Off", t.roundOff) : "";
+    const fillH = Math.max(6, 48 - (t.items.length * 7 + (t.inter ? 1 : 2) * 5));
+    const fillRow = `<tr class="fill" style="--fill:${fillH}mm"><td></td><td></td><td></td>${hasQty ? "<td></td><td></td><td></td>" : ""}<td></td></tr>`;
+    const colgroup = hasQty ? '<col style="width:8mm"><col><col style="width:18mm"><col style="width:20mm"><col style="width:20mm"><col style="width:12mm"><col style="width:28mm">' : '<col style="width:8mm"><col><col style="width:22mm"><col style="width:30mm">';
+    const hsnHead = t.inter ? '<tr><th rowspan="2">HSN/SAC</th><th rowspan="2">Taxable Value</th><th colspan="2">IGST</th><th rowspan="2">Total Tax Amount</th></tr><tr><th>Rate</th><th>Amount</th></tr>' : '<tr><th rowspan="2">HSN/SAC</th><th rowspan="2">Taxable Value</th><th colspan="2">CGST</th><th colspan="2">SGST/UTGST</th><th rowspan="2">Total Tax Amount</th></tr><tr><th>Rate</th><th>Amount</th><th>Rate</th><th>Amount</th></tr>';
+    const hsnBody = t.hsnRows.map((r) => t.inter ? `<tr><td>${esc3(r.hsn)}</td><td>${money(r.taxable)}</td><td>${r.rate}%</td><td>${money(r.igst)}</td><td>${money(r.igst)}</td></tr>` : `<tr><td>${esc3(r.hsn)}</td><td>${money(r.taxable)}</td><td>${r.rate / 2}%</td><td>${money(r.cgst)}</td><td>${r.rate / 2}%</td><td>${money(r.sgst)}</td><td>${money(r.cgst + r.sgst)}</td></tr>`).join("");
+    const hsnTot = t.inter ? `<tr class="tot"><td style="text-align:right">Total</td><td>${money(t.taxable)}</td><td></td><td>${money(t.tax.igst)}</td><td>${money(t.totalTax)}</td></tr>` : `<tr class="tot"><td style="text-align:right">Total</td><td>${money(t.taxable)}</td><td></td><td>${money(t.tax.cgst)}</td><td></td><td>${money(t.tax.sgst)}</td><td>${money(t.totalTax)}</td></tr>`;
+    const b = iss.bank || {};
+    const bankKv = [["A/c Holder's Name", b.holder || iss.name], ["Bank Name", b.bank], ["A/c No.", b.account], ["A/c Type", b.type], ["Branch & IFS Code", [b.branch, b.ifsc].filter(Boolean).join(" & ")], ["SWIFT Code", b.swift], ["UPI ID", b.upi]].filter(([k, v2]) => v2 || k === "SWIFT Code" && b.showSwift).map(([k, v2]) => `<span>${esc3(k)}</span><span>: <b>${esc3(v2 || "")}</b></span>`).join("");
+    const hasBank = b.bank || b.account;
+    const docTitle = `${inv.number || "Invoice"} - ${inv.buyer?.name || ""}`.replace(/[\\/:*?"<>|]+/g, "-");
+    const screenCss = fs2.readFileSync(path.join(CSS_DIR2, "screen.css"), "utf8");
+    return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc3(docTitle)}</title>
+<style>${fontFaces2()}
+${screenCss}
+${CSS}</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tb-title">${esc3(title)} ${esc3(inv.number || "")} \xB7 ${esc3(inv.buyer?.name || "")}</div>
+    <div class="tb-tip">Print settings: Paper size A4, Margins Default, Scale 100%, Headers and footers OFF.</div>
+    ${pdfName ? `<a class="btn" href="${esc3(pdfName)}" download>Download PDF</a>` : ""}
+    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <div class="sheet">
+  <div class="inv-title">${esc3(title)}</div>
+  <table class="inv"><colgroup><col style="width:52%"><col style="width:24%"><col style="width:24%"></colgroup>
+    <tr>
+      <td rowspan="5" class="party">${logo ? `<img class="logo" src="${logo}" alt="">` : ""}<b class="nm">${esc3(iss.name || "")}</b><div>${nl2br2(iss.address || "")}</div>${issuerKv}</td>
+      ${box("Invoice No.", inv.number)}${box("Dated", tallyDate(inv.date))}
+    </tr>
+    <tr class="meta">${box("Delivery Note", f.delivery_note)}${box("Mode/Terms of Payment", f.payment_terms)}</tr>
+    <tr class="meta">${box("Buyer's Order No.", f.buyers_order_no)}${box("Dated", f.order_date)}</tr>
+    <tr class="meta">${box("Dispatch Doc No.", f.dispatch_doc_no)}${box("Delivery Note Date", f.delivery_note_date)}</tr>
+    <tr class="meta">${box("Dispatched through", f.dispatched_through)}${box("Destination", f.destination)}</tr>
+    <tr>
+      <td class="party">${partyHtml("Consignee (Ship to)", consignee)}</td>
+      <td colspan="2" rowspan="2"><div class="lbl">Terms of Delivery</div><div>${nl2br2(f.terms_of_delivery || "")}</div></td>
+    </tr>
+    <tr><td class="party">${partyHtml("Buyer (Bill to)", inv.buyer)}</td></tr>
+  </table>
+  <table class="inv items" style="border-top:0"><colgroup>${colgroup}</colgroup>
+    <tr><th>Sl<br>No.</th><th>Particulars</th><th>HSN/SAC</th>${hasQty ? "<th>Quantity</th><th>Rate</th><th>per</th>" : ""}<th>Amount</th></tr>
+    ${itemRows}${taxRows}${roundRow}${fillRow}
+    <tr class="tot"><td></td><td style="text-align:right">Total</td><td></td>${hasQty ? "<td></td><td></td><td></td>" : ""}<td class="num big">\u20B9 ${money(t.total)}</td></tr>
+  </table>
+  <table class="inv words" style="border-top:0"><tr><td><div style="display:flex;justify-content:space-between"><span class="lbl">Amount Chargeable (in words)</span><i>E. &amp; O.E</i></div><b style="font-size:10.5pt">${esc3(amountInWords(t.total))}</b></td></tr></table>
+  ${t.registered ? `<table class="inv hsn" style="border-top:0">${hsnHead}${hsnBody}${hsnTot}</table>` : ""}
+  <table class="inv bank" style="border-top:0"><tr><td>
+    ${t.registered ? `<div>Tax Amount (in words) : <b>${esc3(amountInWords(t.totalTax))}</b></div>` : ""}
+    ${hasBank ? `<div>${esc3(iss.bankLabel || (iss.key === "company" || iss.from === "company" ? "Company's Bank Details" : "Bank Details"))}</div><div class="kv">${bankKv}</div>` : ""}
+    ${inv.notes ? `<div style="margin-top:1mm">${nl2br2(inv.notes)}</div>` : ""}
+    ${iss.declaration || inv.declaration ? `<div style="margin-top:1mm"><u>Declaration</u><br>${nl2br2(inv.declaration || iss.declaration)}</div>` : ""}
+  </td></tr></table>
+  <table class="inv" style="border-top:0"><colgroup><col style="width:45%"><col></colgroup><tr class="signrow">
+    <td><span class="lbl">Customer's Seal and Signature</span></td>
+    <td><div class="for">${isCompany ? `for ${esc3(iss.name || "")}` : esc3(iss.name || "")}</div>${seal}${sig}<div class="auth">${esc3(iss.signLabel || (isCompany ? "Authorised Signatory" : "Signature"))}</div></td>
+  </tr></table>
+  <div class="foot">${esc3(iss.footer || "This is a Computer Generated Invoice")}</div>
+  </div>
+</body></html>`;
+  }
+  function check(inv, iss, file) {
+    const warn = (m) => console.warn(`  ! ${m}`);
+    const t = compute(inv, iss);
+    if (!inv.number) warn("no invoice number");
+    else if (String(inv.number).length > 16) warn(`invoice number "${inv.number}" is over 16 characters (GST rules allow at most 16)`);
+    if (!iss.gstin) warn(`issuer "${iss.key}" has no GSTIN, so this is an "Invoice" without GST. A person not registered under GST must not charge GST.`);
+    else if (!GSTIN_RE.test(iss.gstin)) warn(`issuer GSTIN "${iss.gstin}" does not look valid`);
+    const bg = String(inv.buyer?.gstin || "").toUpperCase();
+    if (bg && !GSTIN_RE.test(bg)) warn(`buyer GSTIN "${bg}" does not look valid`);
+    if (t.registered && t.assumed) warn("buyer state unknown (no GSTIN, state or place_of_supply): assumed same state as the issuer (CGST + SGST)");
+    if (!(inv.items || []).length) warn("no items");
+    if (t.items.some((it) => !it.amount)) warn("an item has a zero amount");
+    if (!iss.bank?.account) warn(`issuer "${iss.key}" has no bank details (company/config.json \u2192 issuers.${iss.key}.bank)`);
+    const blob = JSON.stringify({ inv, iss });
+    if (/\[[^\]\n]{2,40}\]/.test(blob) || /Buyer Name|Address line/.test(blob)) warn("placeholder text is still present ([...] or the template text)");
+    const fy = financialYear2(toDate(inv.date));
+    for (const other2 of invoiceFiles()) {
+      if (path.resolve(other2) === path.resolve(file)) continue;
+      const o = read(other2);
+      if ((o.issuer || defaultIssuerKey()) === iss.key && String(o.number) === String(inv.number) && financialYear2(toDate(o.date)) === fy) warn(`number ${inv.number} is also used by ${path.basename(other2)}`);
+    }
+    return t;
+  }
+  function build2(file, { open = false, pdf = true } = {}) {
+    const inv = read(file);
+    const iss = getIssuer(inv.issuer);
+    const name = path.basename(file).replace(/\.ya?ml$/i, "");
+    fs2.mkdirSync(INV_OUT, { recursive: true });
+    const htmlFile = path.join(INV_OUT, `${name}.html`);
+    const pdfFile = path.join(INV_OUT, `${name}.pdf`);
+    const chrome = pdf ? findChrome2() : null;
+    const t = check(inv, iss, file);
+    fs2.writeFileSync(htmlFile, renderHtml2(inv, iss, chrome ? `${name}.pdf` : null));
+    console.log(`\u2713 ${rel2(htmlFile)}  (${inv.number}, \u20B9 ${money(t.total)}${t.registered ? `, ${t.inter ? "IGST" : "CGST + SGST"}` : ", no GST"})`);
+    if (chrome) {
+      toPdf2(chrome, htmlFile, pdfFile);
+      const counts = [...fs2.readFileSync(pdfFile).toString("latin1").matchAll(/\/Type\s*\/Pages[^>]*?\/Count\s+(\d+)/g)].map((m) => +m[1]);
+      const pages = counts.length ? Math.max(...counts) : null;
+      console.log(`\u2713 ${rel2(pdfFile)}${pages ? ` (${pages} page${pages === 1 ? "" : "s"})` : ""}`);
+    } else if (pdf) console.log("  (no Chrome/Edge found, so no PDF copy was made. Open the HTML and use the Print button.)");
+    buildIndex2();
+    if (open) openFile2(htmlFile);
+  }
+  function rows(dir, onlyApproved) {
+    return invoiceFiles().map((f) => {
+      const inv = read(f);
+      const name = path.basename(f).replace(/\.ya?ml$/i, "");
+      let total = "";
+      let from = inv.issuer || "";
+      try {
+        const iss = getIssuer(inv.issuer);
+        from = iss.name;
+        total = money(compute(inv, iss).total);
+      } catch {
+      }
+      return {
+        name,
+        number: inv.number || "",
+        date: inv.date ? String(inv.date).slice(0, 10) : "",
+        from,
+        to: inv.buyer?.name || "",
+        total,
+        html: fs2.existsSync(path.join(dir, `${name}.html`)),
+        pdf: fs2.existsSync(path.join(dir, `${name}.pdf`)),
+        approved: fs2.existsSync(path.join(INV_APPROVED, `${name}.yml`))
+      };
+    }).filter((r) => onlyApproved ? r.approved : true).sort((a, b) => (b.date + b.number).localeCompare(a.date + a.number));
+  }
+  function writeIdx(dir, title, list2, showStatus) {
+    fs2.mkdirSync(dir, { recursive: true });
+    const link2 = (ok, href, label) => ok ? `<a href="${esc3(href)}">${label}</a>` : "";
+    fs2.writeFileSync(path.join(dir, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc3(title)}</title>
+<style>body{font:15px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;margin:0;background:#f4f5f7;color:#1f2328} main{max-width:1100px;margin:0 auto;padding:32px 20px} h1{font-size:20px} table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dde1e7} th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #eceef2} th{background:#fafbfc;font-size:12px;text-transform:uppercase;color:#5b6472} td.r{text-align:right} a{color:#0b5fff;text-decoration:none;margin-right:10px} .ok{color:#137333;font-weight:600} .draft{color:#8a6d00}</style></head><body><main>
+<h1>${esc3(title)}</h1><table><thead><tr><th>Number</th><th>Date</th><th>From</th><th>To</th><th>Total (\u20B9)</th>${showStatus ? "<th>Status</th>" : ""}<th>Open</th></tr></thead><tbody>
+${list2.map((r) => `<tr><td>${esc3(r.number)}</td><td>${esc3(r.date)}</td><td>${esc3(r.from)}</td><td>${esc3(r.to)}</td><td class="r">${esc3(r.total)}</td>${showStatus ? `<td>${r.approved ? '<span class="ok">Approved</span>' : '<span class="draft">Draft</span>'}</td>` : ""}<td>${link2(r.html, `${r.name}.html`, "View / Print")}${link2(r.pdf, `${r.name}.pdf`, "PDF")}</td></tr>`).join("") || '<tr><td colspan="7">No invoices yet.</td></tr>'}
+</tbody></table></main></body></html>`);
+  }
+  function buildIndex2() {
+    writeIdx(INV_OUT, "Generated invoices", rows(INV_OUT, false), true);
+    if (fs2.existsSync(INV_APPROVED)) writeIdx(INV_APPROVED, "Approved invoices", rows(INV_APPROVED, true), false);
+  }
+  function has(base) {
+    return ["yml", "yaml"].some((e) => fs2.existsSync(path.join(INVOICES, `${base}.${e}`)));
+  }
+  function approve2(base, force) {
+    const src = ["yml", "yaml"].map((e) => path.join(INVOICES, `${base}.${e}`)).find((p) => fs2.existsSync(p));
+    const inv = read(src);
+    if (/\[[^\]\n]{2,40}\]|Buyer Name|Address line/.test(JSON.stringify(inv))) throw new Error("This invoice still has placeholder text. Fill it in before approving.");
+    if (!force && fs2.existsSync(path.join(INV_APPROVED, `${base}.yml`))) throw new Error(`${base} is already approved. Approved invoices are final: issue a credit note or a new invoice for changes (or add --force to replace it).`);
+    build2(src, { pdf: true });
+    fs2.mkdirSync(INV_APPROVED, { recursive: true });
+    fs2.copyFileSync(src, path.join(INV_APPROVED, `${base}.yml`));
+    for (const ext of ["html", "pdf"]) {
+      const from = path.join(INV_OUT, `${base}.${ext}`);
+      if (fs2.existsSync(from)) fs2.copyFileSync(from, path.join(INV_APPROVED, `${base}.${ext}`));
+    }
+    buildIndex2();
+    console.log(`\u2713 approved: ${rel2(path.join(INV_APPROVED, base))}.pdf`);
+  }
+  function doctor2(ok, warn, bad) {
+    let all;
+    try {
+      all = issuers();
+    } catch (e) {
+      bad(`issuers: ${e.message}`);
+      return;
+    }
+    for (const k of Object.keys(all)) {
+      let iss;
+      try {
+        iss = getIssuer(k);
+      } catch (e) {
+        bad(e.message);
+        continue;
+      }
+      const parts = [iss.gstin ? "GSTIN" : "no GSTIN (invoices without GST)", iss.bank?.account ? "bank details" : "no bank details"];
+      if (iss.gstin && !GSTIN_RE.test(iss.gstin)) warn(`issuer "${k}": GSTIN "${iss.gstin}" does not look valid`);
+      if (/\[[^\]\n]{2,40}\]/.test(JSON.stringify(iss))) warn(`issuer "${k}" still has [placeholders] to fill in`);
+      ok(`invoice issuer "${k}": ${iss.name || "(no name)"} \xB7 ${parts.join(" \xB7 ")} \xB7 numbering ${pattern(iss)}`);
+    }
+  }
+  return { scaffold: scaffold2, build: build2, approve: approve2, has, buildIndex: buildIndex2, doctor: doctor2, files: invoiceFiles, INVOICES };
+}
+
 // src/build.mjs
 var SELF = fileURLToPath(import.meta.url);
-var ROOT = path.resolve(path.dirname(SELF), "..");
+var ROOT = path2.resolve(path2.dirname(SELF), "..");
 var FROM_SOURCE = /[\\/]src[\\/]build\.mjs$/.test(SELF);
-var pick = (...c) => c.find((p) => fs2.existsSync(p));
-var CSS_DIR = pick(path.join(ROOT, "src"), path.join(ROOT, "assets"));
-var FONT_DIR = pick(path.join(ROOT, "fonts"), path.join(ROOT, "node_modules", "@fontsource", "carlito", "files"));
-var rel = (p) => path.relative(process.cwd(), p) || ".";
-var COMPANY = process.env.LETTERHEAD_COMPANY_DIR ? path.resolve(process.env.LETTERHEAD_COMPANY_DIR) : FROM_SOURCE ? path.join(ROOT, "company") : path.resolve(process.cwd(), "company");
-var LETTERS = path.join(COMPANY, "letters");
-var OUT = path.join(COMPANY, "generated");
-var APPROVED = path.join(COMPANY, "approved");
-var CONFIG_FILE = path.join(COMPANY, "config.json");
-var TEMPLATE_DIRS = [path.join(ROOT, "templates"), path.join(COMPANY, "templates")];
+var pick = (...c) => c.find((p) => fs3.existsSync(p));
+var CSS_DIR = pick(path2.join(ROOT, "src"), path2.join(ROOT, "assets"));
+var FONT_DIR = pick(path2.join(ROOT, "fonts"), path2.join(ROOT, "node_modules", "@fontsource", "carlito", "files"));
+var rel = (p) => path2.relative(process.cwd(), p) || ".";
+var COMPANY = process.env.LETTERHEAD_COMPANY_DIR ? path2.resolve(process.env.LETTERHEAD_COMPANY_DIR) : FROM_SOURCE ? path2.join(ROOT, "company") : path2.resolve(process.cwd(), "company");
+var LETTERS = path2.join(COMPANY, "letters");
+var OUT = path2.join(COMPANY, "generated");
+var APPROVED = path2.join(COMPANY, "approved");
+var CONFIG_FILE = path2.join(COMPANY, "config.json");
+var TEMPLATE_DIRS = [path2.join(ROOT, "templates"), path2.join(COMPANY, "templates")];
 var SIZES = {
   A4: { w: 210, h: 297, m: [12, 15, 10, 15], fs: "11pt" },
   // margins: top right bottom left (mm)
@@ -9645,10 +10131,10 @@ var SIZES = {
 };
 var config = null;
 function loadConfig() {
-  if (!fs2.existsSync(CONFIG_FILE)) {
+  if (!fs3.existsSync(CONFIG_FILE)) {
     throw new Error("No company set up yet (company/config.json is missing). Run the /setup-letterhead skill, or copy starter/config.example.json to company/config.json.");
   }
-  config = JSON.parse(fs2.readFileSync(CONFIG_FILE, "utf8"));
+  config = JSON.parse(fs3.readFileSync(CONFIG_FILE, "utf8"));
   return config;
 }
 var esc2 = (s = "") => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -9656,12 +10142,12 @@ var nl2br = (s = "") => esc2(String(s).trim()).replace(/\n/g, "<br>");
 function listTemplates() {
   const byId = /* @__PURE__ */ new Map();
   for (const dir of TEMPLATE_DIRS) {
-    if (!fs2.existsSync(dir)) continue;
-    for (const id of fs2.readdirSync(dir)) {
-      const css = path.join(dir, id, "template.css");
-      if (!fs2.existsSync(css)) continue;
-      const jsonFile = path.join(dir, id, "template.json");
-      const meta = fs2.existsSync(jsonFile) ? JSON.parse(fs2.readFileSync(jsonFile, "utf8")) : {};
+    if (!fs3.existsSync(dir)) continue;
+    for (const id of fs3.readdirSync(dir)) {
+      const css = path2.join(dir, id, "template.css");
+      if (!fs3.existsSync(css)) continue;
+      const jsonFile = path2.join(dir, id, "template.json");
+      const meta = fs3.existsSync(jsonFile) ? JSON.parse(fs3.readFileSync(jsonFile, "utf8")) : {};
       byId.set(id, { id, title: id, description: "", sizes: ["A4", "A5"], ...meta, css, custom: dir.startsWith(COMPANY) });
     }
   }
@@ -9676,12 +10162,12 @@ function resolveLook(template, size) {
   return { id, sizeKey, tpl };
 }
 var MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2" };
-var fileUri = (p) => `data:${MIME[path.extname(p).toLowerCase()] || "application/octet-stream"};base64,${fs2.readFileSync(p).toString("base64")}`;
+var fileUri = (p) => `data:${MIME[path2.extname(p).toLowerCase()] || "application/octet-stream"};base64,${fs3.readFileSync(p).toString("base64")}`;
 function assetUri(rel2) {
   if (!rel2) return null;
-  const p = path.resolve(COMPANY, rel2);
-  if (!fs2.existsSync(p)) return null;
-  if (path.extname(p).toLowerCase() === ".pdf") {
+  const p = path2.resolve(COMPANY, rel2);
+  if (!fs3.existsSync(p)) return null;
+  if (path2.extname(p).toLowerCase() === ".pdf") {
     throw new Error(`${rel2}: PDF assets are not supported. Export the logo/signature as SVG or PNG (transparent background).`);
   }
   return fileUri(p);
@@ -9689,7 +10175,7 @@ function assetUri(rel2) {
 var blendCls = (uri) => /^data:image\/svg/.test(uri) ? "" : " blend";
 function fontFaces() {
   const dir = FONT_DIR || "";
-  return [["400", "normal"], ["400", "italic"], ["700", "normal"], ["700", "italic"]].map(([w, s]) => [w, s, path.join(dir, `carlito-latin-${w}-${s}.woff2`)]).filter(([, , f]) => fs2.existsSync(f)).map(([w, s, f]) => `@font-face{font-family:'Carlito';font-weight:${w};font-style:${s};src:url(${fileUri(f)}) format('woff2');}`).join("\n");
+  return [["400", "normal"], ["400", "italic"], ["700", "normal"], ["700", "italic"]].map(([w, s]) => [w, s, path2.join(dir, `carlito-latin-${w}-${s}.woff2`)]).filter(([, , f]) => fs3.existsSync(f)).map(([w, s, f]) => `@font-face{font-family:'Carlito';font-weight:${w};font-style:${s};src:url(${fileUri(f)}) format('woff2');}`).join("\n");
 }
 function formatDate(d) {
   const date = d ? new Date(d) : /* @__PURE__ */ new Date();
@@ -9697,9 +10183,9 @@ function formatDate(d) {
   return date.toLocaleDateString(config.locale || "en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 function parseLetter(file) {
-  const raw = fs2.readFileSync(file, "utf8");
+  const raw = fs3.readFileSync(file, "utf8");
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-  return m ? { meta: import_yaml.default.parse(m[1]) || {}, body: m[2] } : { meta: {}, body: raw };
+  return m ? { meta: import_yaml2.default.parse(m[1]) || {}, body: m[2] } : { meta: {}, body: raw };
 }
 function resolveSignatory(meta) {
   const key = typeof meta.signatory === "string" ? meta.signatory : "default";
@@ -9795,9 +10281,9 @@ function renderHtml({ meta = {}, body = "" }, { blank = false, look, pdfName = n
   let css = [
     `@page { size: ${sz.w}mm ${sz.h}mm; margin: ${mt}mm 0 ${mb}mm 0; }`,
     `:root{--fs:${sz.fs};--pw:${sz.w}mm;--ph:${sz.h}mm;--mt:${mt}mm;--mr:${mr}mm;--mb:${mb}mm;--ml:${ml}mm;--accent:${b.accent};--text:${b.text};--muted:${b.muted};--border:${b.border};--box-border:${b.boxBorder};}`,
-    fs2.readFileSync(path.join(CSS_DIR, "base.css"), "utf8"),
-    fs2.readFileSync(look.tpl.css, "utf8"),
-    fs2.readFileSync(path.join(CSS_DIR, "screen.css"), "utf8")
+    fs3.readFileSync(path2.join(CSS_DIR, "base.css"), "utf8"),
+    fs3.readFileSync(look.tpl.css, "utf8"),
+    fs3.readFileSync(path2.join(CSS_DIR, "screen.css"), "utf8")
     // last: browser-preview overrides
   ].join("\n");
   const prepared = body.replace(/^[ \t]*(?:\\pagebreak|\{\{\s*pagebreak\s*\}\}|<!--\s*pagebreak\s*-->)[ \t]*$/gim, "\n\n@@PAGEBREAK@@\n\n").replace(/^[ \t]*\{\{\s*signature\s*\}\}[ \t]*$/gim, "\n\n@@SIGNATURE@@\n\n").replace(/\{\{\s*sig:([\w-]+)\s*\}\}/g, "@@SIG:$1@@");
@@ -9891,10 +10377,10 @@ function findChrome() {
     "/usr/bin/chromium-browser",
     "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
-  ].filter(Boolean).find((p) => fs2.existsSync(p)) || null;
+  ].filter(Boolean).find((p) => fs3.existsSync(p)) || null;
 }
 function toPdf(chrome, htmlFile, pdfFile) {
-  fs2.rmSync(pdfFile, { force: true });
+  fs3.rmSync(pdfFile, { force: true });
   const res = spawnSync(chrome, [
     "--headless=new",
     "--disable-gpu",
@@ -9904,9 +10390,9 @@ function toPdf(chrome, htmlFile, pdfFile) {
     "--no-default-browser-check",
     "--virtual-time-budget=2000",
     `--print-to-pdf=${pdfFile}`,
-    `file://${path.resolve(htmlFile)}`
+    `file://${path2.resolve(htmlFile)}`
   ], { stdio: "pipe" });
-  if (!fs2.existsSync(pdfFile)) throw new Error(`PDF render failed:
+  if (!fs3.existsSync(pdfFile)) throw new Error(`PDF render failed:
 ${res.stderr?.toString()}`);
 }
 function openFile(file) {
@@ -9920,7 +10406,7 @@ function openFile(file) {
 function measureFit(htmlFile) {
   const chrome = findChrome();
   if (!chrome) return null;
-  const res = spawnSync(chrome, ["--headless=new", "--disable-gpu", "--no-first-run", "--virtual-time-budget=3000", "--dump-dom", `file://${path.resolve(htmlFile)}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const res = spawnSync(chrome, ["--headless=new", "--disable-gpu", "--no-first-run", "--virtual-time-budget=3000", "--dump-dom", `file://${path2.resolve(htmlFile)}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   const m = (res.stdout || "").match(/data-fit="(\d+)\|(-?[\d.]+)"/);
   return m ? { pages: +m[1], spare: +m[2] } : null;
 }
@@ -9928,16 +10414,16 @@ var chromeNoticeShown = false;
 function build(file, { blank = false, open = false, pdf = true, template, size } = {}) {
   const letter = blank ? { meta: {}, body: "" } : parseLetter(file);
   const look = resolveLook(template || letter.meta.template, size || letter.meta.size);
-  const name = blank ? `letterhead-blank-${look.id}-${look.sizeKey}` : path.basename(file, path.extname(file));
-  const outDir = blank ? path.join(OUT, "blank") : OUT;
-  fs2.mkdirSync(outDir, { recursive: true });
-  const htmlFile = path.join(outDir, `${name}.html`);
-  const pdfFile = path.join(outDir, `${name}.pdf`);
+  const name = blank ? `letterhead-blank-${look.id}-${look.sizeKey}` : path2.basename(file, path2.extname(file));
+  const outDir = blank ? path2.join(OUT, "blank") : OUT;
+  fs3.mkdirSync(outDir, { recursive: true });
+  const htmlFile = path2.join(outDir, `${name}.html`);
+  const pdfFile = path2.join(outDir, `${name}.pdf`);
   const canPdf = pdf && !!findChrome();
-  fs2.writeFileSync(htmlFile, renderHtml(letter, { blank, look, pdfName: canPdf ? `${name}.pdf` : null }));
+  fs3.writeFileSync(htmlFile, renderHtml(letter, { blank, look, pdfName: canPdf ? `${name}.pdf` : null }));
   console.log(`\u2713 ${rel(htmlFile)}`);
   {
-    const h = fs2.readFileSync(htmlFile, "utf8");
+    const h = fs3.readFileSync(htmlFile, "utf8");
     const usesBlend = /mix-blend-mode\s*:\s*(?!normal)[a-z-]+/i.test(h.replace(/\.blend\s*\{[^}]*\}/, "")) || /class="[^"]*\bblend\b/.test(h);
     const gradientLogo = /<img class="logo"[^>]*src="data:image\/svg\+xml;base64,([^"]+)"/.exec(h);
     if (usesBlend && gradientLogo && /Gradient/.test(Buffer.from(gradientLogo[1], "base64").toString("utf8")))
@@ -9953,7 +10439,7 @@ function build(file, { blank = false, open = false, pdf = true, template, size }
     const chrome = findChrome();
     if (chrome) {
       toPdf(chrome, htmlFile, pdfFile);
-      const pdfText = fs2.readFileSync(pdfFile).toString("latin1");
+      const pdfText = fs3.readFileSync(pdfFile).toString("latin1");
       const counts = [...pdfText.matchAll(/\/Type\s*\/Pages[^>]*?\/Count\s+(\d+)/g)].map((m) => +m[1]);
       const pages = counts.length ? Math.max(...counts) : null;
       console.log(`\u2713 ${rel(pdfFile)}${pages ? ` (${pages} page${pages === 1 ? "" : "s"})` : ""}`);
@@ -9978,9 +10464,9 @@ function refPrefix() {
 function nextRef() {
   const prefix = refPrefix();
   let max = 0;
-  for (const f of fs2.existsSync(LETTERS) ? fs2.readdirSync(LETTERS) : []) {
+  for (const f of fs3.existsSync(LETTERS) ? fs3.readdirSync(LETTERS) : []) {
     if (!f.endsWith(".md")) continue;
-    const ref = String(parseLetter(path.join(LETTERS, f)).meta.ref || "");
+    const ref = String(parseLetter(path2.join(LETTERS, f)).meta.ref || "");
     if (ref.startsWith(prefix)) max = Math.max(max, parseInt(ref.slice(prefix.length), 10) || 0);
   }
   return `${prefix}${String(max + 1).padStart(3, "0")}`;
@@ -9988,10 +10474,10 @@ function nextRef() {
 function scaffold(slug, template, size) {
   const look = resolveLook(template, size);
   const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  const file = path.join(LETTERS, `${today}-${slug.replace(/[^a-z0-9-]+/gi, "-").toLowerCase()}.md`);
-  if (fs2.existsSync(file)) throw new Error(`${rel(file)} already exists`);
-  fs2.mkdirSync(LETTERS, { recursive: true });
-  fs2.writeFileSync(file, `---
+  const file = path2.join(LETTERS, `${today}-${slug.replace(/[^a-z0-9-]+/gi, "-").toLowerCase()}.md`);
+  if (fs3.existsSync(file)) throw new Error(`${rel(file)} already exists`);
+  fs3.mkdirSync(LETTERS, { recursive: true });
+  fs3.writeFileSync(file, `---
 ref: ${nextRef()}
 date: ${today}
 to: |
@@ -10028,25 +10514,25 @@ var INDEX_CSS = `body{font:15px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;m
  tr:last-child td{border-bottom:none} a{color:#0b5fff;text-decoration:none;margin-right:10px} .muted{color:#5b6472}
  .ok{color:#137333;font-weight:600} .draft{color:#8a6d00}`;
 function indexRows(dir, onlyApproved) {
-  return (fs2.existsSync(LETTERS) ? fs2.readdirSync(LETTERS) : []).filter((f) => f.endsWith(".md")).map((f) => {
+  return (fs3.existsSync(LETTERS) ? fs3.readdirSync(LETTERS) : []).filter((f) => f.endsWith(".md")).map((f) => {
     const name = f.replace(/\.md$/, "");
-    const { meta } = parseLetter(path.join(LETTERS, f));
+    const { meta } = parseLetter(path2.join(LETTERS, f));
     return {
       name,
       ref: meta.ref || "",
       date: meta.date ? String(meta.date).slice(0, 10) : "",
       to: String(meta.to || "").split("\n")[0],
       subject: meta.subject || "",
-      html: fs2.existsSync(path.join(dir, `${name}.html`)),
-      pdf: fs2.existsSync(path.join(dir, `${name}.pdf`)),
-      approved: fs2.existsSync(path.join(APPROVED, `${name}.md`))
+      html: fs3.existsSync(path2.join(dir, `${name}.html`)),
+      pdf: fs3.existsSync(path2.join(dir, `${name}.pdf`)),
+      approved: fs3.existsSync(path2.join(APPROVED, `${name}.md`))
     };
   }).filter((r) => onlyApproved ? r.approved : true).sort((a, b) => (b.date + b.ref).localeCompare(a.date + a.ref));
 }
 function writeIndex(dir, title, intro, rows, showStatus) {
-  fs2.mkdirSync(dir, { recursive: true });
+  fs3.mkdirSync(dir, { recursive: true });
   const link2 = (ok, href, label) => ok ? `<a href="${esc2(href)}">${label}</a>` : "";
-  fs2.writeFileSync(path.join(dir, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  fs3.writeFileSync(path2.join(dir, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc2(config.company.name)} - ${esc2(title)}</title><style>${INDEX_CSS}</style></head><body><main>
 <h1>${esc2(config.company.name)} - ${esc2(title)}</h1><p>${rows.length} letter${rows.length === 1 ? "" : "s"}. ${esc2(intro)}</p>
 <table><thead><tr><th>Ref</th><th>Date</th><th>To</th><th>Subject</th>${showStatus ? "<th>Status</th>" : ""}<th>Open</th></tr></thead><tbody>
@@ -10055,55 +10541,55 @@ ${rows.map((r) => `<tr><td>${esc2(r.ref)}</td><td>${esc2(r.date)}</td><td>${esc2
 }
 function buildIndex() {
   writeIndex(OUT, "Generated letters", "Everything the tool has built, drafts and finals. Open a letter to review it; the final, signed-off copies are in the approved folder.", indexRows(OUT, false), true);
-  if (fs2.existsSync(APPROVED)) writeIndex(APPROVED, "Approved letters", "Final copies that have been signed off. These are the ones to send. Do not edit them.", indexRows(APPROVED, true), false);
+  if (fs3.existsSync(APPROVED)) writeIndex(APPROVED, "Approved letters", "Final copies that have been signed off. These are the ones to send. Do not edit them.", indexRows(APPROVED, true), false);
 }
 function approve(nameArg, force) {
-  const base = path.basename(String(nameArg)).replace(/\.(md|html|pdf)$/i, "");
-  const src = path.join(LETTERS, `${base}.md`);
-  if (!fs2.existsSync(src)) throw new Error(`No letter "${base}" in company/letters/. Names look like 2026-11-23-my-letter.`);
+  const base = path2.basename(String(nameArg)).replace(/\.(md|html|pdf)$/i, "");
+  const src = path2.join(LETTERS, `${base}.md`);
+  if (!fs3.existsSync(src)) throw new Error(`No letter "${base}" in company/letters/. Names look like 2026-11-23-my-letter.`);
   const { meta, body } = parseLetter(src);
   if (/Write the letter here|Recipient Name \/ Designation|^Subject of the letter$/m.test(`${body}
 ${meta.to || ""}
 ${meta.subject || ""}`)) {
     throw new Error("This letter still has the template placeholder text. Fill it in before approving.");
   }
-  if (!force && fs2.existsSync(path.join(APPROVED, `${base}.md`))) {
+  if (!force && fs3.existsSync(path2.join(APPROVED, `${base}.md`))) {
     throw new Error(`${base} is already approved. Approved copies are final: issue a new letter for changes (or add --force to replace it).`);
   }
   build(src, { pdf: true });
-  fs2.mkdirSync(APPROVED, { recursive: true });
-  fs2.copyFileSync(src, path.join(APPROVED, `${base}.md`));
+  fs3.mkdirSync(APPROVED, { recursive: true });
+  fs3.copyFileSync(src, path2.join(APPROVED, `${base}.md`));
   for (const ext of ["html", "pdf"]) {
-    const from = path.join(OUT, `${base}.${ext}`);
-    if (fs2.existsSync(from)) fs2.copyFileSync(from, path.join(APPROVED, `${base}.${ext}`));
+    const from = path2.join(OUT, `${base}.${ext}`);
+    if (fs3.existsSync(from)) fs3.copyFileSync(from, path2.join(APPROVED, `${base}.${ext}`));
     else console.warn(`  ! no ${ext.toUpperCase()} to copy (${ext === "pdf" ? "Chrome/Edge not found" : "build failed"})`);
   }
   buildIndex();
-  console.log(`\u2713 approved: ${rel(path.join(APPROVED, base))}.pdf`);
+  console.log(`\u2713 approved: ${rel(path2.join(APPROVED, base))}.pdf`);
 }
 function pack(outArg) {
-  if (!fs2.existsSync(path.join(ROOT, "SKILL.md"))) throw new Error("--pack runs from the portable skill (the folder with SKILL.md). It packs the skill together with your company/ folder.");
+  if (!fs3.existsSync(path2.join(ROOT, "SKILL.md"))) throw new Error("--pack runs from the portable skill (the folder with SKILL.md). It packs the skill together with your company/ folder.");
   const slug = String(config.company.name).toLowerCase().replace(/\b(private|limited|pvt|ltd|llp|inc|llc)\b/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "company";
   const root = `${slug}-letterhead`;
   const entries = collect(ROOT, root, (r) => r === "company" || r.startsWith("company/") || r.startsWith("node_modules") || r.startsWith(".") || r.endsWith(".zip"));
   const sk = entries.find((e) => e.name === `${root}/SKILL.md`);
-  sk.data = Buffer.from(sk.data.toString("utf8").replace(/^name:.*$/m, `name: ${root}`).replace(/^description:.*$/m, `description: Make letters, declarations and undertakings on the ${config.company.name} letterhead (auto-numbered, with optional signature and seal) and keep that letterhead up to date. Use whenever the user wants a letter, declaration, undertaking or authority letter for ${config.company.name}.`));
+  sk.data = Buffer.from(sk.data.toString("utf8").replace(/^name:.*$/m, `name: ${root}`).replace(/^description:.*$/m, `description: Make letters, declarations, undertakings and invoices for ${config.company.name} (auto-numbered, with optional signature and seal) and keep that letterhead up to date. Use whenever the user wants a letter, declaration, undertaking, authority letter, bill or invoice for ${config.company.name}.`));
   entries.push(...collect(COMPANY, `${root}/company`, (r) => r === "generated" || r.startsWith("generated/") || r.startsWith(".git") || r === ".DS_Store"));
-  const out = path.resolve(outArg || `${root}.zip`);
+  const out = path2.resolve(outArg || `${root}.zip`);
   writeZip(entries, out);
-  console.log(`\u2713 ${rel(out)}  (${(fs2.statSync(out).size / 1024).toFixed(0)} KB, ${entries.length} files)`);
-  console.log("  Upload this zip as your skill (replacing the previous one). It contains your signature image, so keep it private.");
+  console.log(`\u2713 ${rel(out)}  (${(fs3.statSync(out).size / 1024).toFixed(0)} KB, ${entries.length} files)`);
+  console.log("  Upload this zip as your skill (replacing the previous one). It contains your signature image and any bank details, so keep it private.");
 }
 function restoreSaved() {
-  const saved = path.join(ROOT, "company");
-  if (!FROM_SOURCE && !process.env.LETTERHEAD_COMPANY_DIR && !fs2.existsSync(COMPANY) && fs2.existsSync(path.join(saved, "config.json"))) {
-    fs2.cpSync(saved, COMPANY, { recursive: true });
+  const saved = path2.join(ROOT, "company");
+  if (!FROM_SOURCE && !process.env.LETTERHEAD_COMPANY_DIR && !fs3.existsSync(COMPANY) && fs3.existsSync(path2.join(saved, "config.json"))) {
+    fs3.cpSync(saved, COMPANY, { recursive: true });
     console.log("  (restored your saved company profile from the skill into ./company)");
   }
 }
 function preview(open, outDir, png) {
-  const dir = outDir ? path.resolve(outDir) : path.join(OUT, "preview");
-  fs2.mkdirSync(dir, { recursive: true });
+  const dir = outDir ? path2.resolve(outDir) : path2.join(OUT, "preview");
+  fs3.mkdirSync(dir, { recursive: true });
   const sample = {
     meta: {
       ref: `${config.refPrefix || "REF"}/SAMPLE/001`,
@@ -10131,12 +10617,12 @@ Thank you.
     const links = [];
     for (const size of t.sizes.filter((z) => SIZES[z])) {
       const look = resolveLook(t.id, size);
-      fs2.writeFileSync(path.join(dir, `${t.id}-${size}.html`), renderHtml({ ...sample, meta: { ...sample.meta, template: t.id, size } }, { look }));
+      fs3.writeFileSync(path2.join(dir, `${t.id}-${size}.html`), renderHtml({ ...sample, meta: { ...sample.meta, template: t.id, size } }, { look }));
       links.push(size);
     }
     cards.push({ t, links });
   }
-  fs2.writeFileSync(path.join(dir, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  fs3.writeFileSync(path2.join(dir, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc2(config.company.name)} - Templates</title>
 <style>
  body{font:15px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;margin:0;background:#eef0f4;color:#1f2328}
@@ -10159,28 +10645,28 @@ Thank you.
 function fit(){document.querySelectorAll('.thumb').forEach(function(t){t.querySelector('iframe').style.transform='scale('+(t.clientWidth/840)+')'})}
 addEventListener('load',fit);addEventListener('resize',fit);
 </script></body></html>`);
-  console.log(`\u2713 ${rel(path.join(dir, "index.html"))}  (${cards.length} templates)`);
+  console.log(`\u2713 ${rel(path2.join(dir, "index.html"))}  (${cards.length} templates)`);
   if (png) {
     const chrome = findChrome();
     if (!chrome) console.warn("  ! no Chrome/Edge found, so no PNG previews were made");
     else for (const { t } of cards) {
-      const tmp = path.join(os.tmpdir(), `shot-${process.pid}-${t.id}.html`);
-      fs2.writeFileSync(tmp, fs2.readFileSync(path.join(dir, `${t.id}-A4.html`), "utf8").replace("</head>", "<style>.toolbar{display:none!important}html{background:#fff!important}body{padding:0!important}.sheet{box-shadow:none!important}</style></head>"));
-      spawnSync(chrome, ["--headless=new", "--hide-scrollbars", "--force-device-scale-factor=2", "--window-size=794,1123", "--virtual-time-budget=3000", `--screenshot=${path.join(dir, `${t.id}.png`)}`, `file://${tmp}`], { stdio: "ignore" });
-      fs2.rmSync(tmp, { force: true });
-      console.log(`\u2713 ${rel(path.join(dir, `${t.id}.png`))}`);
+      const tmp = path2.join(os.tmpdir(), `shot-${process.pid}-${t.id}.html`);
+      fs3.writeFileSync(tmp, fs3.readFileSync(path2.join(dir, `${t.id}-A4.html`), "utf8").replace("</head>", "<style>.toolbar{display:none!important}html{background:#fff!important}body{padding:0!important}.sheet{box-shadow:none!important}</style></head>"));
+      spawnSync(chrome, ["--headless=new", "--hide-scrollbars", "--force-device-scale-factor=2", "--window-size=794,1123", "--virtual-time-budget=3000", `--screenshot=${path2.join(dir, `${t.id}.png`)}`, `file://${tmp}`], { stdio: "ignore" });
+      fs3.rmSync(tmp, { force: true });
+      console.log(`\u2713 ${rel(path2.join(dir, `${t.id}.png`))}`);
     }
   }
-  if (open) openFile(path.join(dir, "index.html"));
+  if (open) openFile(path2.join(dir, "index.html"));
 }
 function trimSvg(inFile, outFile) {
   const chrome = findChrome();
   if (!chrome) throw new Error("trim-svg needs Chrome/Edge/Brave (set CHROME_PATH).");
-  const src = fs2.readFileSync(inFile, "utf8");
-  const tmp = path.join(os.tmpdir(), `trim-${process.pid}.html`);
-  fs2.writeFileSync(tmp, `<!doctype html><body>${src.replace(/<\?xml[^>]*\?>/, "")}<pre id="r"></pre><script>const b=document.querySelector('svg').getBBox();document.getElementById('r').textContent=JSON.stringify([b.x,b.y,b.width,b.height]);</script></body>`);
+  const src = fs3.readFileSync(inFile, "utf8");
+  const tmp = path2.join(os.tmpdir(), `trim-${process.pid}.html`);
+  fs3.writeFileSync(tmp, `<!doctype html><body>${src.replace(/<\?xml[^>]*\?>/, "")}<pre id="r"></pre><script>const b=document.querySelector('svg').getBBox();document.getElementById('r').textContent=JSON.stringify([b.x,b.y,b.width,b.height]);</script></body>`);
   const res = spawnSync(chrome, ["--headless=new", "--disable-gpu", "--no-first-run", "--virtual-time-budget=2000", "--dump-dom", `file://${tmp}`], { encoding: "utf8" });
-  fs2.rmSync(tmp, { force: true });
+  fs3.rmSync(tmp, { force: true });
   const m = (res.stdout || "").match(/<pre id="r">(\[[^<]*\])<\/pre>/);
   if (!m) throw new Error("Could not measure the SVG. Is it a valid SVG?");
   const [x, y, w, h] = JSON.parse(m[1]);
@@ -10190,11 +10676,11 @@ function trimSvg(inFile, outFile) {
   const r = (n) => +n.toFixed(2);
   const vb = [x - pad, y - pad, w + 2 * pad, h + 2 * pad].map(r);
   const out = src.replace(/<svg\b[^>]*>/i, (tag2) => tag2.replace(/\s(viewBox|width|height)="[^"]*"/g, "").replace(/>$/, ` viewBox="${vb.join(" ")}" width="${vb[2]}" height="${vb[3]}">`));
-  fs2.writeFileSync(outFile, out);
+  fs3.writeFileSync(outFile, out);
   console.log(`\u2713 ${rel(outFile)}  (canvas ${vb[2]} x ${vb[3]}, was ${(src.match(/viewBox="([^"]*)"/) || [, "unset"])[1]})`);
 }
 function checkSvg(file) {
-  const t = fs2.readFileSync(file, "utf8");
+  const t = fs3.readFileSync(file, "utf8");
   const errors = [], warnings = [];
   if (!/<svg\b/i.test(t)) errors.push("not an SVG file");
   if (/<script\b|\son[a-z]+\s*=/i.test(t)) errors.push("contains script/event handlers; remove them");
@@ -10205,7 +10691,7 @@ function checkSvg(file) {
   return { errors, warnings };
 }
 function pngWidth(file) {
-  const b = fs2.readFileSync(file);
+  const b = fs3.readFileSync(file);
   return b.length > 24 && b.toString("ascii", 1, 4) === "PNG" ? b.readUInt32BE(16) : null;
 }
 function doctor() {
@@ -10216,7 +10702,7 @@ function doctor() {
     errors++;
     console.log(`\u2717 ${m}`);
   };
-  if (!fs2.existsSync(CONFIG_FILE)) {
+  if (!fs3.existsSync(CONFIG_FILE)) {
     bad("company/config.json not found. Run the /setup-letterhead skill.");
     process.exitCode = 1;
     return;
@@ -10235,9 +10721,9 @@ function doctor() {
   if (!c.email && !c.phone) warn("no company.email or company.phone: letterheads normally carry contact details");
   for (const k of Object.keys(c.registrations || {})) if (/^LLPNO$/i.test(k)) warn('registration label "LLPNO": the official term is "LLPIN" (check with your CA/CS)');
   if (!Object.keys(c.registrations || {}).length) warn("no company.registrations (LLPIN / CIN / GSTIN etc.). See india-notes.md in the setup skill");
-  const logo = cfg.logo && path.resolve(COMPANY, cfg.logo);
-  if (!logo || !fs2.existsSync(logo)) bad(`logo not found (${cfg.logo}). Put an SVG or PNG in company/assets/`);
-  else if (path.extname(logo).toLowerCase() === ".pdf") bad("logo is a PDF. Export as SVG or PNG.");
+  const logo = cfg.logo && path2.resolve(COMPANY, cfg.logo);
+  if (!logo || !fs3.existsSync(logo)) bad(`logo not found (${cfg.logo}). Put an SVG or PNG in company/assets/`);
+  else if (path2.extname(logo).toLowerCase() === ".pdf") bad("logo is a PDF. Export as SVG or PNG.");
   else {
     ok(`logo: ${cfg.logo}`);
     if (/\.svg$/i.test(logo)) {
@@ -10250,12 +10736,12 @@ function doctor() {
   if (!people.length) warn("no signatories configured");
   for (const [key, p] of people) {
     if (!p.name) warn(`signatory "${key}" has no name`);
-    const f = p.signature && path.resolve(COMPANY, p.signature);
-    if (!f || !fs2.existsSync(f)) {
+    const f = p.signature && path2.resolve(COMPANY, p.signature);
+    if (!f || !fs3.existsSync(f)) {
       warn(`signatory "${key}": signature file not found (${p.signature}). Letters with sign: true will leave blank space`);
       continue;
     }
-    if (path.extname(f).toLowerCase() === ".pdf") {
+    if (path2.extname(f).toLowerCase() === ".pdf") {
       bad(`signatory "${key}": signature is a PDF. Export as transparent PNG.`);
       continue;
     }
@@ -10266,9 +10752,10 @@ function doctor() {
       if (!r.errors.length) ok(`signature (${key}): ${p.signature} (SVG)`);
       continue;
     }
-    const w = path.extname(f).toLowerCase() === ".png" ? pngWidth(f) : null;
+    const w = path2.extname(f).toLowerCase() === ".png" ? pngWidth(f) : null;
     w && w < 500 ? warn(`signatory "${key}": signature image is only ${w}px wide and will print blurry. Use at least 800px or an SVG.`) : ok(`signature (${key}): ${p.signature}`);
   }
+  invoices.doctor(ok, warn, bad);
   try {
     ok(`default look: ${resolveLook().id} / ${resolveLook().sizeKey}`);
   } catch (e) {
@@ -10276,12 +10763,13 @@ function doctor() {
   }
   ok(`templates: ${listTemplates().map((t) => t.id + (t.custom ? "*" : "")).join(", ")}`);
   findChrome() ? ok("Chrome/Edge found: PDF copies will be created") : warn("no Chrome/Edge found: HTML only (use the Print button for PDFs)");
-  fs2.existsSync(path.join(COMPANY, ".git")) ? ok("company/ is its own git repo") : warn("company/ is not a git repo yet. Run `git init` inside company/ so letters are versioned (keep it private!)");
-  FONT_DIR && fs2.existsSync(path.join(FONT_DIR, "carlito-latin-400-normal.woff2")) ? ok("fonts found") : bad("fonts missing (expected a fonts/ folder next to the engine, or run `npm install` in the repo)");
+  fs3.existsSync(path2.join(COMPANY, ".git")) ? ok("company/ is its own git repo") : warn("company/ is not a git repo yet. Run `git init` inside company/ so letters are versioned (keep it private!)");
+  FONT_DIR && fs3.existsSync(path2.join(FONT_DIR, "carlito-latin-400-normal.woff2")) ? ok("fonts found") : bad("fonts missing (expected a fonts/ folder next to the engine, or run `npm install` in the repo)");
   console.log(errors ? `
 ${errors} problem(s) to fix.` : "\nAll good.");
   if (errors) process.exitCode = 1;
 }
+var invoices = makeInvoices({ getConfig: () => config, COMPANY, OUT, APPROVED, esc: esc2, nl2br, assetUri, blendCls, fontFaces, sealSvg, findChrome, toPdf, openFile, rel, CSS_DIR, financialYear });
 var { values: v, positionals: files } = parseArgs({
   allowPositionals: true,
   options: {
@@ -10301,14 +10789,18 @@ var { values: v, positionals: files } = parseArgs({
     open: { type: "boolean" },
     "no-pdf": { type: "boolean" },
     template: { type: "string" },
-    size: { type: "string" }
+    size: { type: "string" },
+    invoice: { type: "boolean" },
+    "new-invoice": { type: "boolean" },
+    issuer: { type: "string" },
+    date: { type: "string" }
   }
 });
 var opts = { open: v.open, pdf: !v["no-pdf"], template: v.template, size: v.size };
 try {
   if (v["trim-svg"]) {
     if (!files[0]) throw new Error("Usage: npm run trim-svg -- <in.svg> [out.svg]");
-    trimSvg(path.resolve(files[0]), path.resolve(files[1] || files[0].replace(/\.svg$/i, ".trimmed.svg")));
+    trimSvg(path2.resolve(files[0]), path2.resolve(files[1] || files[0].replace(/\.svg$/i, ".trimmed.svg")));
   } else if (v.doctor) {
     restoreSaved();
     doctor();
@@ -10321,8 +10813,15 @@ try {
     if (v.pack) {
       pack(files[0]);
     } else if (v.approve) {
-      if (!files[0]) throw new Error("Usage: npm run approve -- <letter-name>   e.g. 2026-11-23-my-letter");
-      approve(files[0], v.force);
+      if (!files[0]) throw new Error("Usage: npm run approve -- <letter-or-invoice-name>   e.g. 2026-11-23-my-letter");
+      const base = path2.basename(String(files[0])).replace(/\.(md|ya?ml|html|pdf)$/i, "");
+      invoices.has(base) ? invoices.approve(base, v.force) : approve(files[0], v.force);
+    } else if (v["new-invoice"]) {
+      if (!files[0]) throw new Error("Usage: npm run new-invoice -- <slug> [--issuer <key>] [--date YYYY-MM-DD]");
+      invoices.scaffold(files[0], v.issuer, v.date);
+    } else if (v.invoice) {
+      if (!files.length) throw new Error("Usage: npm run invoice -- company/invoices/<file>.yml [--open] [--no-pdf]");
+      files.forEach((f) => invoices.build(path2.resolve(f), opts));
     } else if (v.preview) {
       preview(v.open, v.out, v.png);
     } else if (v.new) {
@@ -10333,13 +10832,13 @@ try {
     } else if (v.index) {
       buildIndex();
       console.log("\u2713 company/generated/index.html");
-      if (v.open) openFile(path.join(OUT, "index.html"));
+      if (v.open) openFile(path2.join(OUT, "index.html"));
     } else if (v.all) {
-      fs2.readdirSync(LETTERS).filter((f) => f.endsWith(".md")).forEach((f) => build(path.join(LETTERS, f), opts));
+      fs3.readdirSync(LETTERS).filter((f) => f.endsWith(".md")).forEach((f) => build(path2.join(LETTERS, f), opts));
     } else if (files.length) {
-      files.forEach((f) => build(path.resolve(f), opts));
+      files.forEach((f) => build(path2.resolve(f), opts));
     } else {
-      console.log("Usage: npm run letter -- company/letters/<file>.md [--open] [--no-pdf] [--template X] [--size A5]\n       npm run new -- <slug> [--template X] [--size A5]\n       npm run doctor | templates | preview | blank | all | index | approve | trim-svg");
+      console.log("Usage: npm run letter -- company/letters/<file>.md [--open] [--no-pdf] [--template X] [--size A5]\n       npm run new -- <slug> [--template X] [--size A5]\n       npm run new-invoice -- <slug> [--issuer KEY]   npm run invoice -- company/invoices/<file>.yml [--open]\n       npm run doctor | templates | preview | blank | all | index | approve | trim-svg");
     }
   }
 } catch (e) {

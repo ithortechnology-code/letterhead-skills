@@ -28,7 +28,7 @@
     "shape": "both",
     "color": "#1F3A93",
     "bottomText": "AUTHORISED SIGNATORY",
-    "centerText": "★",
+    "centerText": "\u2605",
     "centerSubText": "PUNE",
     "square": {
       "showName": false,
@@ -41,6 +41,20 @@
       "designation": "Director",
       "role": "Authorised Signatory",
       "signature": "assets/signature.svg"
+    }
+  },
+  "invoice": {
+    "defaultIssuer": "company"
+  },
+  "issuers": {
+    "company": {
+      "numbering": "INV/{FY}/{NNN}",
+      "bank": {
+        "bank": "Example Bank",
+        "account": "000000000000",
+        "branch": "Main Branch",
+        "ifsc": "EXMP0000000"
+      }
     }
   }
 }

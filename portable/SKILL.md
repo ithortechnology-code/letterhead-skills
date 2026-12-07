@@ -1,6 +1,6 @@
 ---
 name: letterhead
-description: Create a company letterhead and generate numbered letters, declarations and undertakings on it, with optional signature, seal and multi-page signing. Use when the user wants a letterhead or letter template for their company, a formal letter, a declaration or undertaking, or to update their letterhead. Produces a self-contained HTML letter (print or save as PDF) and keeps references auto-numbered.
+description: Create a company letterhead and generate numbered letters, declarations, undertakings and GST tax invoices, with optional signature, seal and multi-page signing. Use when the user wants a letterhead or letter template for their company, a formal letter, a declaration or undertaking, an invoice or bill, or to update their letterhead. Produces a self-contained HTML letter (print or save as PDF) and keeps references auto-numbered.
 ---
 
 # Letterhead and letters (portable edition)
@@ -61,10 +61,17 @@ Then go to section 3 so the setup is saved.
 8. When the user says it's approved/final: `node scripts/letterhead.mjs --approve <file-name-without-extension>` copies it to
    `company/approved/`. Approved copies are final; never edit them.
 
+## 2b. Making an invoice
+Read `reference/invoices.md` first (issuer profiles with bank details, numbering tokens, GST rules). In short:
+`node scripts/letterhead.mjs --new-invoice <slug> --issuer <key>` creates `company/invoices/<date>-<slug>.yml` with the next
+number; fill buyer and items; build with `node scripts/letterhead.mjs --invoice company/invoices/<file>.yml --no-pdf`; deliver
+`company/generated/invoices/<file>.html`. Never invent GSTIN, PAN, bank details, rates or HSN/SAC codes. An issuer without a
+GSTIN gets a plain "Invoice" with no GST. Approve with `--approve <name>` like letters.
+
 ## 3. Save everything (do this at the end of every session that changed anything)
 This chat's files disappear when it ends. Run `node scripts/letterhead.mjs --pack`, give the user the zip, and tell them to
 **upload it as their skill, replacing the old one** (it contains their company details, logo, signature, template choice and
-every letter, so the next chat continues the numbering). Warn them the zip contains their signature image: keep it
+every letter, so the next chat continues the numbering). Warn them the zip contains their signature image and any bank details and PANs in their invoice issuers: keep it
 private and share it only with people allowed to sign for the company.
 
 ## Rules

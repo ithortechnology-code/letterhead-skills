@@ -7,6 +7,8 @@
     "templates": "node src/build.mjs --templates",
     "new": "node src/build.mjs --new",
     "letter": "node src/build.mjs",
+    "new-invoice": "node src/build.mjs --new-invoice",
+    "invoice": "node src/build.mjs --invoice",
     "blank": "node src/build.mjs --blank",
     "all": "node src/build.mjs --all",
     "index": "node src/build.mjs --index",
